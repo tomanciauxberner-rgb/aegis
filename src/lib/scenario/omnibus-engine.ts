@@ -80,10 +80,6 @@ export interface ScenarioResult {
   caveat: string;
 }
 
-// Article 27 FRIA does not cover all of Annex III. It applies to bodies governed
-// by public law, private entities providing public services, and deployers of
-// Annex III(5)(b) creditworthiness and (5)(c) life/health insurance systems.
-const FRIA_ALWAYS_IN_SCOPE = new Set(["essential"]);
 
 // ── Deadline resolution (sourced, deterministic) ────────────────
 function resolveDeadline(
@@ -134,7 +130,7 @@ export function runScenarioEngine(input: ScenarioInput): ScenarioResult {
   const { nature, annexArea, role } = input;
   const dl = resolveDeadline(nature, annexArea);
   const isHighRisk = nature === "standalone" && annexArea !== "none";
-  const friaClearlyInScope = isHighRisk && FRIA_ALWAYS_IN_SCOPE.has(annexArea);
+  const reviewArticle27 = isHighRisk && annexArea !== "critical_infra" && role !== "provider";
 
   const scenarios: Scenario[] = [];
 
@@ -151,21 +147,15 @@ export function runScenarioEngine(input: ScenarioInput): ScenarioResult {
   });
 
   // Scenario B — Article 27 FRIA scope
-  if (isHighRisk) {
+  if (reviewArticle27) {
     scenarios.push({
       id: "fria_scope",
-      label: friaClearlyInScope
-        ? "Article 27 FRIA applies to your deployment"
-        : "Article 27 FRIA scope is unsettled for your deployment",
-      trigger: friaClearlyInScope
-        ? "Annex III(5) covers essential public and private services. Deployers of creditworthiness systems under (5)(b) and life or health insurance pricing systems under (5)(c) are expressly named in Article 27, alongside bodies governed by public law and private entities providing public services."
-        : "Article 27 does not cover every Annex III deployment. It reaches bodies governed by public law, private entities providing public services, and deployers of Annex III(5)(b) and (5)(c) systems. Whether your deployment falls inside depends on your legal status and on whether your activity qualifies as a public service.",
+      label: "Check Article 27 applicability to this deployment",
+      trigger: "Verify the deployer’s status as a body governed by public law or a private entity providing public services, or a specific Annex III point 5(b) or 5(c) use. The broad sector alone cannot establish scope.",
       likelihood: "interpretive",
       deadline: dl.agreed,
       deadlineNote: "Scope, not calendar, is the variable here. A deployment held to be a public service acquires the full FRIA obligation on the same date.",
-      exposure: friaClearlyInScope
-        ? "High and determinate: the FRIA is a documented precondition to deployment, not a filing. Absence of one is directly observable by a supervisory authority."
-        : "Depends on characterisation. Preparing a FRIA where the obligation is arguable costs far less than being held to one without a record.",
+      exposure: "Record the deployer, intended purpose and supporting evidence before determining the obligation.",
       sourceIds: ["aiact", "ec"],
     });
   }
@@ -208,13 +198,7 @@ export function runScenarioEngine(input: ScenarioInput): ScenarioResult {
       ],
     });
 
-    divergences.push({
-      question: "Who exactly must carry out an Article 27 FRIA?",
-      positions: [
-        { stance: "Only the categories named in Article 27", basis: "Bodies governed by public law, private entities providing public services, and deployers of Annex III(5)(b) and (5)(c) systems. A literal reading of the enacting terms.", weight: "majority" },
-        { stance: "Any Annex III deployer in practice", basis: "Some authorities and civil society read the fundamental-rights logic of the AI Act as extending beyond the named categories, particularly where a private deployment performs a function citizens cannot avoid.", weight: "contested" },
-      ],
-    });
+
   }
 
   if (annexArea === "none") {
@@ -233,9 +217,9 @@ export function runScenarioEngine(input: ScenarioInput): ScenarioResult {
     isHighRisk
       ? "Build your own Article 26 deployer evidence file. Do not rely on the provider's conformity assessment alone."
       : "Document your classification reasoning so a 'not high-risk' position is defensible if challenged.",
-    friaClearlyInScope
-      ? "Start the Fundamental Rights Impact Assessment now. It is a precondition to deployment for your category, and the record is what a supervisory authority will look for."
-      : "Run a Fundamental Rights Impact Assessment even where the obligation is arguable. It is the cheapest evidence you can hold if your characterisation is challenged.",
+    reviewArticle27
+      ? "Document the deployer and exact Annex III use to determine Article 27 scope."
+      : "If the role or intended use changes, review the classification again.",
     "Map your system against the AESIA practical guides as a concrete public starting point.",
     nature === "transparency_only" || nature === "standalone"
       ? "Article 50 transparency already applies. If your system was placed on the market before 2 August 2026, the Article 50(2) marking grace period runs to 2 December 2026."

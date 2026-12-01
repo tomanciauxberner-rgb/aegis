@@ -25,8 +25,8 @@ export async function getRightsGraphStats(): Promise<RightsGraphStats | null> {
     const sysRows = await db.execute(sql`
       SELECT
         COUNT(*)::int AS systems,
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited'))::int AS high_risk,
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited') AND fria_known = TRUE)::int AS high_risk_with_fria,
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk')::int AS high_risk,
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk' AND fria_known = TRUE)::int AS high_risk_with_fria,
         COUNT(DISTINCT annex_area)::int AS domains
       FROM rg_systems
     `);

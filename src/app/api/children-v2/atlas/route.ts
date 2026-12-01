@@ -21,7 +21,7 @@ interface AtlasSystem {
   last_verified: string;
   legal_age_consent: number | null;
   risk_score: number;
-  fria_required: boolean;
+  fria_required: boolean | null;
   fria_rationale: string;
 }
 
@@ -31,7 +31,7 @@ function computeRiskScore(s: {
   annex3_categories: string[];
   risk_tier: string;
   legal_status: string | null;
-}): { score: number; friaRequired: boolean; rationale: string } {
+}): { score: number; friaRequired: boolean | null; rationale: string } {
   let score = 0;
   const reasons: string[] = [];
 
@@ -57,11 +57,10 @@ function computeRiskScore(s: {
 
   score = Math.min(100, Math.round(score));
 
-  const friaRequired = s.risk_tier === "annex3" || s.risk_tier === "prohibited";
-  const rationale = friaRequired
-    ? `FRIA mandatory under AI Act Art. 27 — ${reasons.join(", ") || "high-risk classification"}.`
-    : `No mandatory FRIA at current classification, but recommended given ${reasons.join(", ") || "deployment footprint"}.`;
-
+  const friaRequired = null;
+  const rationale = s.risk_tier === "prohibited"
+    ? "Examine the prohibition before considering deployment. A FRIA cannot authorise prohibited use."
+    : "Article 27 applicability needs the precise use and the legal status of the deployer.";
   return { score, friaRequired, rationale };
 }
 
@@ -123,7 +122,8 @@ export async function GET(request: NextRequest) {
     const summary = {
       total: systems.length,
       annex3_count: systems.filter((s) => s.risk_tier === "annex3").length,
-      fria_required_count: systems.filter((s) => s.fria_required).length,
+      article27_review_count: systems.filter((s) => s.risk_tier === "annex3").length,
+      fria_required_count: null,
       countries: [...new Set(systems.map((s) => s.country_code))].length,
       students_total: systems.reduce((sum, s) => sum + (s.students_affected ?? 0), 0),
     };

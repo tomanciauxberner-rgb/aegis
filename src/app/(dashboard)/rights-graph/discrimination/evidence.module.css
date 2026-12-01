@@ -1,0 +1,34 @@
+.desk {max-width: 860px; margin: auto; padding: clamp(18px,4vw,48px) clamp(6px,3vw,32px) 72px; color: #e5eef5; line-height: 1.58; overflow-wrap: anywhere}
+.desk h1,.desk h2,.desk h3,.desk p {margin: 0 0 .65em}
+.desk h1 {font: 600 clamp(2.4rem,5vw,4.2rem)/1.07 Fraunces,Georgia,serif; letter-spacing: -.04em; max-width: 16ch}
+.desk h2 {font-size: clamp(1.25rem,3vw,1.65rem); line-height: 1.3; font-weight: 650}
+.desk h3 {font-weight: 650; font-size: .95rem}
+.desk p {color: #c1cfda}
+.desk a {color: #a7dfec; text-decoration: underline; text-underline-offset: .2em}
+.desk .kicker {letter-spacing:.12em; text-transform: uppercase; font-size:.72rem; color:#e7bc73; font-weight:700}
+.desk .lead {font-size:1.16rem; max-width:53ch}
+.finding {margin: 1.8rem 0 2.4rem; display:flex; flex-wrap:wrap; gap:1rem 2rem; align-items:center; padding:1.4rem; background:#172e40; border-left:3px solid #e7bc73}
+.finding strong {font: 600 4.3rem/1 Fraunces,Georgia,serif; color:#f1ce8e}
+.finding div {flex:1 1 270px}
+.choices {display:flex; flex-wrap:wrap; gap:.45rem; margin:.9rem 0 1.3rem}
+.choices a {text-decoration:none; padding:.48rem .75rem; border:1px solid #466071; border-radius:5px; font-size:.9rem}
+.choices a[aria-current] {background:#d3edf0; color:#102634; border-color:#d3edf0; font-weight:700}
+.panel,.worksheet {padding:clamp(16px,3vw,30px); background:#102436; border:1px solid #385366; border-radius:8px; margin:1.25rem 0}
+.metric {margin:.8rem 0}
+.metric div:first-child {display:flex; align-items:baseline; justify-content:space-between; gap:1rem}
+.metric b {font-size:1.4rem; color:#f4d396}
+.track {background:#293e4d; height:7px; border-radius:4px; overflow:hidden}
+.track i {display:block; background:#86ccd7; height:100%}
+.desk .caption {font-size:.85rem; margin:1.2rem 0}
+.worksheet label {display:grid; gap:.35rem; margin:1.25rem 0}
+.worksheet label span {color:#c1cfda}
+.worksheet textarea {width:100%; padding:.7rem; border:1px solid #587181; color:#eef9fc; background:#0b1a26; border-radius:4px; resize:vertical; font-size:1rem}
+.worksheet button {background:#edc477; color:#18232c; font-weight:700; padding:.7rem 1rem; border-radius:4px; cursor:pointer}
+.desk :focus-visible {outline:3px solid #f4cd80; outline-offset:3px}
+.desk footer {margin-top:2rem}
+.cases {margin:2.4rem 0}
+.cases details {border-top:1px solid #385366; padding: .8rem 0}
+.cases summary {cursor:pointer; font-weight:650; color:#d5eaf2}
+.cases dl {padding:.6rem 1rem}
+.cases dt {color:#ebc27b; font-weight:650; margin-top:.5rem}
+.cases dd {margin:0}

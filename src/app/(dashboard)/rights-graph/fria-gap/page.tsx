@@ -35,7 +35,7 @@ export default function FriaGapPage() {
           How many high-risk AI systems have a publicly identifiable Fundamental Rights Impact Assessment — and how many don&apos;t?
         </h1>
         <p style={{ fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", maxWidth: 800, marginBottom: 12 }}>
-          The AI Act requires many high-risk deployers to carry out a FRIA. But no one tracks whether they actually exist. This is a first measurement of that gap — built only from the systems currently in the Aegis Rights Graph, each one sourced.
+          This indicator measures public documentation in the AEGIS sample. Article 27 applicability depends on the specific use and deployer. A missing public record leaves the actual assessment status unknown.
         </p>
         <p style={{ fontSize: 13, lineHeight: 1.6, color: "rgba(255,255,255,0.55)", maxWidth: 800, marginBottom: 12 }}>
           FRA&apos;s own empirical work points the same way: its December 2025 report{" "}
@@ -48,13 +48,15 @@ export default function FriaGapPage() {
         {/* Honesty banner — sample size always visible */}
         {sample && (
           <div style={{ display: "inline-block", fontSize: 12, color: "rgba(255,255,255,0.6)", border: "1px solid rgba(232,184,75,0.3)", background: "rgba(232,184,75,0.06)", borderRadius: 8, padding: "8px 12px", marginBottom: 36 }}>
-            Sample: {sample.highRiskSystems} high-risk / prohibited systems currently mapped (of {sample.totalSystems} total). This is not a claim about all of Europe — it is the measurable gap across what has been verified so far, and it grows with contribution.
+            Sample: {sample.highRiskSystems} mapped high-risk systems out of {sample.totalSystems} systems in the graph.
           </div>
         )}
 
         {loading ? (
           <p style={{ color: "rgba(255,255,255,0.5)" }}>Computing the gap…</p>
-        ) : !c || c.highRisk === 0 ? (
+        ) : !c ? (
+          <p role="status">Public coverage data is temporarily unavailable.</p>
+        ) : c.highRisk === 0 ? (
           <div style={{ border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 12, padding: 32, textAlign: "center" }}>
             <p style={{ color: "rgba(255,255,255,0.6)" }}>No high-risk systems mapped yet. The gap appears once the graph holds high-risk systems.</p>
           </div>
@@ -62,7 +64,7 @@ export default function FriaGapPage() {
           <>
             {/* Headline gap */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 16 }}>
-              <Stat value={c.highRisk} label="High-risk / prohibited systems mapped" color="#fff" />
+              <Stat value={c.highRisk} label="High-risk systems mapped" color="#fff" />
               <Stat value={c.withFria} label="With a FRIA known to exist" color="#34d399" />
               <Stat value={c.gap} label="No publicly known FRIA" color="#ff5c5c" />
               <Stat value={c.coverageRate !== null ? `${c.coverageRate}%` : "—"} label="Known coverage rate" color="#e8b84b" />
@@ -109,7 +111,7 @@ export default function FriaGapPage() {
         <div style={{ marginTop: 24, padding: 28, border: "1px solid rgba(79,124,255,0.3)", borderRadius: 16, background: "linear-gradient(180deg, rgba(79,124,255,0.07), rgba(255,255,255,0.02))" }}>
           <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#4f7cff", marginBottom: 10 }}>Help close the measurement gap</p>
           <p style={{ fontSize: 14, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", maxWidth: 760, marginBottom: 16 }}>
-            This number is only as complete as the graph behind it. Every high-risk system you add — with its source, and with whether a FRIA is known — sharpens the first real measurement of Europe&apos;s fundamental-rights assessment gap. That measurement doesn&apos;t exist anywhere else yet. It can, with you.
+            Contribute a primary source that identifies the system, the deployer and any publicly available assessment.
           </p>
           <Link href="/register" style={{ display: "inline-block", padding: "11px 22px", fontSize: 14, fontWeight: 600, background: "#4f7cff", color: "#fff", borderRadius: 9, textDecoration: "none" }}>
             Request contributor access →
@@ -136,7 +138,7 @@ function Row({ label, total, withFria, gap }: { label: string; total: number; wi
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 13 }}>
         <span style={{ fontWeight: 600, color: "#fff" }}>{label}</span>
         <span style={{ color: "rgba(255,255,255,0.6)" }}>
-          <span style={{ color: "#34d399" }}>{withFria} with</span> · <span style={{ color: "#ff5c5c" }}>{gap} without</span> · {total} total
+          <span style={{ color: "#34d399" }}>{withFria} with</span> · <span style={{ color: "#ff5c5c" }}>{gap} undocumented</span> · {total} total
         </span>
       </div>
       <div style={{ display: "flex", height: 8, borderRadius: 4, overflow: "hidden", background: "rgba(255,92,92,0.4)" }}>

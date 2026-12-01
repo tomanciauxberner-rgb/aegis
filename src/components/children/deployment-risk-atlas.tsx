@@ -20,7 +20,7 @@ interface AtlasSystem {
   last_verified: string;
   legal_age_consent: number | null;
   risk_score: number;
-  fria_required: boolean;
+  fria_required: boolean | null;
   fria_rationale: string;
 }
 
@@ -29,7 +29,7 @@ interface AtlasResponse {
   summary: {
     total: number;
     annex3_count: number;
-    fria_required_count: number;
+    article27_review_count: number;
     countries: number;
     students_total: number;
   } | null;
@@ -84,7 +84,7 @@ export function DeploymentRiskAtlas() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiCard icon={GraduationCap} accent="var(--color-accent)" value={s.total} label="Systems mapped" sub={`${s.countries} countries`} />
         <KpiCard icon={AlertOctagon} accent="var(--color-danger)" value={s.annex3_count} label="Annex III high-risk" sub="AI Act point 3" />
-        <KpiCard icon={FileCheck} accent="var(--color-gold)" value={s.fria_required_count} label="FRIA required" sub="Art. 27 mandatory" />
+        <KpiCard icon={FileCheck} accent="var(--color-gold)" value={s.article27_review_count} label="Article 27 review" sub="Annex III classifications to examine" />
         <KpiCard icon={Users} accent="var(--color-purple)" value={s.students_total > 0 ? s.students_total.toLocaleString() : "—"} label="Students affected" sub="where reported" />
       </div>
 
@@ -116,8 +116,8 @@ export function DeploymentRiskAtlas() {
                     ))}
                   </div>
 
-                  <div className={`flex items-start gap-2 text-[11px] mb-3 px-2.5 py-1.5 rounded ${sys.fria_required ? "bg-[var(--color-danger-soft)]/40 text-[var(--color-text-muted)]" : "bg-[var(--color-surface-2)] text-[var(--color-text-dim)]"}`}>
-                    {sys.fria_required ? <AlertOctagon className="w-3.5 h-3.5 text-[var(--color-danger)] mt-0.5 shrink-0" /> : <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-text-dim)] mt-0.5 shrink-0" />}
+                  <div className={`flex items-start gap-2 text-[11px] mb-3 px-2.5 py-1.5 rounded ${sys.risk_tier === "prohibited" ? "bg-[var(--color-danger-soft)]/40 text-[var(--color-text-muted)]" : "bg-[var(--color-surface-2)] text-[var(--color-text-dim)]"}`}>
+                    {sys.risk_tier === "prohibited" ? <AlertOctagon className="w-3.5 h-3.5 text-[var(--color-danger)] mt-0.5 shrink-0" /> : <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-text-dim)] mt-0.5 shrink-0" />}
                     <span>{sys.fria_rationale}</span>
                   </div>
 

@@ -17,13 +17,13 @@ export async function GET(request: NextRequest) {
   if (!success) return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
 
   try {
-    // Only high-risk and prohibited systems carry a meaningful FRIA expectation.
+    // Measure public documentation within the mapped high-risk sample. Article 27 scope requires separate facts.
     const overallRows = await db.execute(sql`
       SELECT
         COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE fria_known = TRUE)::int AS with_fria,
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited'))::int AS high_risk,
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited') AND fria_known = TRUE)::int AS high_risk_with_fria
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk')::int AS high_risk,
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk' AND fria_known = TRUE)::int AS high_risk_with_fria
       FROM rg_systems
     `);
     const o = (overallRows as unknown as Array<Record<string, unknown>>)[0] ?? {};
@@ -32,11 +32,11 @@ export async function GET(request: NextRequest) {
 
     const byAreaRows = await db.execute(sql`
       SELECT annex_area,
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited'))::int AS high_risk,
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited') AND fria_known = TRUE)::int AS with_fria
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk')::int AS high_risk,
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk' AND fria_known = TRUE)::int AS with_fria
       FROM rg_systems
       GROUP BY annex_area
-      HAVING COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited')) > 0
+      HAVING COUNT(*) FILTER (WHERE risk_tier = 'high_risk') > 0
       ORDER BY high_risk DESC
     `);
     const byArea = (byAreaRows as unknown as Array<Record<string, unknown>>).map((r) => {
@@ -54,12 +54,12 @@ export async function GET(request: NextRequest) {
     // Country-level: countries is a JSONB array; expand it.
     const byCountryRows = await db.execute(sql`
       SELECT c.country,
-        COUNT(*) FILTER (WHERE s.risk_tier IN ('high_risk','prohibited'))::int AS high_risk,
-        COUNT(*) FILTER (WHERE s.risk_tier IN ('high_risk','prohibited') AND s.fria_known = TRUE)::int AS with_fria
+        COUNT(*) FILTER (WHERE s.risk_tier = 'high_risk')::int AS high_risk,
+        COUNT(*) FILTER (WHERE s.risk_tier = 'high_risk' AND s.fria_known = TRUE)::int AS with_fria
       FROM rg_systems s
       CROSS JOIN LATERAL jsonb_array_elements_text(s.countries) AS c(country)
       GROUP BY c.country
-      HAVING COUNT(*) FILTER (WHERE s.risk_tier IN ('high_risk','prohibited')) > 0
+      HAVING COUNT(*) FILTER (WHERE s.risk_tier = 'high_risk') > 0
       ORDER BY high_risk DESC
     `);
     const byCountry = (byCountryRows as unknown as Array<Record<string, unknown>>).map((r) => {

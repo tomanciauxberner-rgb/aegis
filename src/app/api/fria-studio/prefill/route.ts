@@ -112,7 +112,8 @@ export async function GET(request: NextRequest) {
         affectsMigrants: !!s.affects_migrants,
         provenance: String(s.provenance),
         legalBasis: s.legal_basis ? String(s.legal_basis) : null,
-        friaRequired: riskTier === "high_risk" || riskTier === "prohibited",
+        friaRequired: null,
+        article27Review: riskTier === "prohibited" ? "Review the prohibition before considering deployment." : "Check the actual use and deployer against Article 27(1).",
       },
     };
 

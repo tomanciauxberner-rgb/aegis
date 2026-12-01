@@ -107,7 +107,8 @@ export async function GET(request: NextRequest) {
         country: sys.countryCode,
         risk_tier: sys.riskTier,
         consent_age: consentAge,
-        fria_required: sys.riskTier === "annex3" || sys.riskTier === "prohibited",
+        fria_required: null,
+        article27Review: sys.riskTier === "prohibited" ? "Review the prohibition before considering deployment." : "Check the actual use and deployer against Article 27(1).",
       },
     });
   } catch (e) {

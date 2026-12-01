@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["", 1],
     ["/code-radar", 0.8],
     ["/rights-graph", 0.8],
+    ["/rights-graph/discrimination", 0.9],
     ["/ai-act-scenarios", 0.8],
   ];
   const monthly: [string, number][] = [

@@ -1,9 +1,15 @@
+import { reviews, getLens, lenses, pdfUrl } from "@/lib/discrimination/evidence";
 import { Suspense } from "react";
 import { StudioWizard } from "@/components/fria-studio/studio-wizard";
 
 export const dynamic = "force-dynamic";
 
-export default function FriaStudioPage() {
+export default async function FriaStudioPage({ searchParams }: {
+  searchParams: Promise<{ evidenceSector?: string; lens?: string }>;
+}) {
+  const params = await searchParams;
+  const exercise = reviews.find(row => row.id === params.evidenceSector);
+  const lens = lenses[getLens(params.lens)];
   return (
     <div style={{ maxWidth: 980, margin: "0 auto", padding: "32px 24px 64px" }}>
       <div style={{ marginBottom: 28 }}>
@@ -28,6 +34,13 @@ export default function FriaStudioPage() {
         </p>
       </div>
 
+      {exercise && <aside className="mb-6 rounded-lg border border-slate-600 p-5">
+        <h2 className="font-bold">Evidence desk exercise · {exercise.title}</h2>
+        <p>{exercise.decision}</p>
+        <ul className="my-3 list-disc pl-5"><li>{exercise.test}</li><li>{exercise.review}</li><li>{exercise.remedy}</li></ul>
+        <a className="underline" href={pdfUrl + "#page=" + lens.pdfPage}>FRA survey context · table {lens.table}</a>
+        <p>These are review questions for a hypothetical use. Determine the actual use and deployer before selecting an Annex III domain.</p>
+      </aside>}
       <Suspense fallback={null}>
         <StudioWizard />
       </Suspense>

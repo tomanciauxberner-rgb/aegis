@@ -42,8 +42,8 @@ async function getGraphStats(): Promise<GraphStats> {
   try {
     const coverageRows = await db.execute(sql`
       SELECT
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited'))::int AS high_risk,
-        COUNT(*) FILTER (WHERE risk_tier IN ('high_risk','prohibited') AND fria_known = TRUE)::int AS with_fria
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk')::int AS high_risk,
+        COUNT(*) FILTER (WHERE risk_tier = 'high_risk' AND fria_known = TRUE)::int AS with_fria
       FROM rg_systems
     `);
     const c = (coverageRows as unknown as Array<Record<string, unknown>>)[0] ?? {};
@@ -54,7 +54,7 @@ async function getGraphStats(): Promise<GraphStats> {
       SELECT COUNT(DISTINCT c.country)::int AS n
       FROM rg_systems s
       CROSS JOIN LATERAL jsonb_array_elements_text(s.countries) AS c(country)
-      WHERE s.risk_tier IN ('high_risk','prohibited')
+      WHERE s.risk_tier = 'high_risk'
     `);
     const countries = Number(
       ((countryRows as unknown as Array<Record<string, unknown>>)[0] ?? {}).n ?? 0,
@@ -135,7 +135,7 @@ export default async function OverviewPage() {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <GraphStat value={graph.highRisk} label="High-risk / prohibited systems mapped" color="#e8eaf0" />
+                <GraphStat value={graph.highRisk} label="High-risk systems mapped" color="#e8eaf0" />
                 <GraphStat value={graph.withFria} label="With a FRIA known to exist" color="#5ce8a0" />
                 <GraphStat value={graph.gap} label="No publicly known FRIA" color="#ff5c5c" />
                 <GraphStat
@@ -244,9 +244,9 @@ export default async function OverviewPage() {
         <p style={LABEL}>Your workspace</p>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {[
-            { label: "AI Systems", value: "0", icon: Cpu, color: "#4f7cff", bg: "rgba(79,124,255,0.1)", border: "rgba(79,124,255,0.2)", href: "/systems" },
-            { label: "FRIA Required", value: "0", icon: AlertTriangle, color: "#e8b84b", bg: "rgba(232,184,75,0.1)", border: "rgba(232,184,75,0.2)", href: "/systems" },
-            { label: "Assessments", value: "0", icon: FileCheck, color: "#5ce8a0", bg: "rgba(92,232,160,0.1)", border: "rgba(92,232,160,0.2)", href: "/assessments" },
+            { label: "AI Systems", value: "→", icon: Cpu, color: "#4f7cff", bg: "rgba(79,124,255,0.1)", border: "rgba(79,124,255,0.2)", href: "/systems" },
+            { label: "Review FRIA scope", value: "→", icon: AlertTriangle, color: "#e8b84b", bg: "rgba(232,184,75,0.1)", border: "rgba(232,184,75,0.2)", href: "/systems" },
+            { label: "Assessments", value: "→", icon: FileCheck, color: "#5ce8a0", bg: "rgba(92,232,160,0.1)", border: "rgba(92,232,160,0.2)", href: "/assessments" },
             { label: "Compliance Score", value: "—", icon: Shield, color: "#a07cff", bg: "rgba(160,124,255,0.1)", border: "rgba(160,124,255,0.2)", href: "/assessments" },
             { label: "Data Ingestion", value: "→", icon: Settings, color: "#8ba8c8", bg: "rgba(139,168,200,0.1)", border: "rgba(139,168,200,0.2)", href: "/settings" },
           ].map((stat) => (

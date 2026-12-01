@@ -67,9 +67,9 @@ Regulation (EU) 2026/1744 (Digital Omnibus on AI) — adopted 8 July 2026, publi
 
 - **2 December 2027** — standalone high-risk AI systems under Annex III
 - **2 August 2028** — high-risk AI systems embedded in regulated products
-- **2 December 2026** — transparency / watermarking obligations under Art. 50
+- **2 December 2026** — deadline under Article 111(4) for providers of synthetic-content systems already on the market before 2 August 2026 to meet Article 50(2)
 
-The Act's architecture is unchanged: risk-based classification, the four tiers, conformity assessment, the GPAI track, and the AI Office's oversight role all remain. Formal adoption and publication in the Official Journal are still pending at the time of writing.
+The Act's architecture is unchanged: risk-based classification, the four tiers, conformity assessment, the GPAI track, and the AI Office's oversight role all remain.
 
 AEGIS treats these dates as the operative planning baseline. The extended timeline does not reduce the FRIA obligation — it lengthens the runway to do it properly. The FRA's own 2025 findings note that deployer self-assessments are often insufficient due to knowledge gaps and the risk of minimal compliance, and call for FRIA guidance that goes beyond privacy and discrimination. That is the gap AEGIS is built to address.
 

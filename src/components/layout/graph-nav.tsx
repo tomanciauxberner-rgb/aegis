@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const GRAPH_VIEWS = [
   { href: "/rights-graph", label: "Map" },
+  { href: "/rights-graph/discrimination", label: "Discrimination" },
   { href: "/rights-graph/divergence", label: "Divergence" },
   { href: "/rights-graph/fria-gap", label: "FRIA Gap" },
   { href: "/rights-graph/exposure", label: "Exposure" },

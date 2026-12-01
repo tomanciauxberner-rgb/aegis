@@ -164,7 +164,7 @@ export const TRANSPARENCY_ART50 = {
     "Deployers of emotion-recognition or biometric categorisation must inform exposed persons.",
     "Deployers generating deep fakes or AI text on matters of public interest must disclose it.",
   ],
-  deadline: "Marking obligations apply from 2 December 2026 under the Omnibus (3-month grace).",
+  deadline: "Providers of synthetic-content systems placed on the market before 2 August 2026 have until 2 December 2026 to meet Article 50(2), under Article 111(4).",
   sourceIds: ["aiact_art50", "omnibus_wc"],
 };
 

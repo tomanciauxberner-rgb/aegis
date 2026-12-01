@@ -62,13 +62,13 @@ const USE_CASES = [
     color: "#34d399",
     tag: "FRIA Gap",
     icon: "📊",
-    title: "Measure how many high-risk systems have no FRIA",
+    title: "Find public assessment records for mapped high-risk systems",
     steps: [
       "Browse high-risk AI systems in the graph by sector or Member State",
       "Aegis shows which have a publicly identifiable FRIA — and which don't",
-      "Sample size always visible; export the gap data for research or enforcement monitoring",
+      "See the sample size and which records still need a public source",
     ],
-    outcome: "A number that doesn't exist anywhere else: the public FRIA coverage rate by sector.",
+    outcome: "The proportion of this sample with a publicly identified assessment, broken down by sector.",
     link: "/rights-graph/fria-gap",
   },
   {
@@ -876,15 +876,11 @@ export default async function HomePage() {
           <p className="tagline">Rights Infrastructure for European AI Governance · EU27</p>
 
           <h1 className="headline">
-            Europe&apos;s AI regulators contradict each other.<br /><em>See exactly where — in minutes.</em>
+            Where does discrimination enter a decision?<br /><em>Follow the evidence.</em>
           </h1>
 
           <p className="sub">
-            Commission, EDPB, EDPS and national authorities take conflicting positions on the same AI
-            questions — and finding those contradictions takes weeks of legal research. AEGIS puts every
-            on-record position in one place, sourced and comparable, free. Behind it sits the same open,
-            non-profit layer that maps real high-risk AI systems, the case law that shapes them, and
-            whether a FRIA is publicly known.
+            Explore reported experiences across recruitment, housing, education and other services. Use the FRA survey tables to frame a local test, document who can intervene and trace what happens when someone asks for a decision to be reviewed.
           </p>
 
           <div className="stats-row">
@@ -903,8 +899,8 @@ export default async function HomePage() {
 
           {/* ── PRIMARY CTA (high) ── */}
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center", marginBottom: 12 }}>
-            <Link href="/overview" className="cta cta-high" style={{ marginBottom: 0 }}>
-              ENTER AEGIS <ArrowRight style={{ width: 18, height: 18 }} />
+            <Link href="/rights-graph/discrimination" className="cta cta-high" style={{ marginBottom: 0 }}>
+              EXPLORE DISCRIMINATION EVIDENCE <ArrowRight style={{ width: 18, height: 18 }} />
             </Link>
             <Link href="/rights-graph/divergence" className="cta cta-high cta-ghost" style={{ marginBottom: 0 }}>
               SEE WHERE REGULATORS DIVERGE

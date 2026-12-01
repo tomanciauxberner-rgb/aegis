@@ -33,7 +33,7 @@ export function StepDomain({ selectedDomain, onSelect }: StepDomainProps) {
           Select your AI system domain
         </h2>
         <p style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.6 }}>
-          All nine domains listed in Annex III of the EU AI Act. Selecting a domain loads the applicable
+          Select the area that corresponds to the intended use. The workspace shows related
           fundamental rights, legal obligations and prohibited-use triggers for this assessment.
           Every reference is sourced to the primary instrument.
         </p>

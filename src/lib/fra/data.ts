@@ -17,9 +17,9 @@ export const FRA_SOURCES: Record<string, DataSource> = {
   },
   fra_muslims: {
     id: "fra_muslims",
-    label: "Being Muslim in the EU (2023)",
-    url: "https://fra.europa.eu/en/publication/2023/being-muslim-eu",
-    year: 2023,
+    label: "Being Muslim in the EU (2024)",
+    url: "https://fra.europa.eu/en/publication/2024/being-muslim-eu",
+    year: 2024,
     publisher: "European Union Agency for Fundamental Rights",
   },
   fra_lgbtiq3: {
@@ -95,7 +95,6 @@ export const FRA_DATA: FraDataPoint[] = [
   { country: "DE", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 48, unit: "percent", year: 2023, source: "fra_being_black" },
   { country: "FR", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 40, unit: "percent", year: 2023, source: "fra_being_black" },
   { country: "IT", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 38, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "NL", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 42, unit: "percent", year: 2023, source: "fra_being_black" },
   { country: "SE", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 36, unit: "percent", year: 2023, source: "fra_being_black" },
   { country: "FI", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 57, unit: "percent", year: 2023, source: "fra_being_black" },
   { country: "IE", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 35, unit: "percent", year: 2023, source: "fra_being_black" },

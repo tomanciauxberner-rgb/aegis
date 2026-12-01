@@ -1,3 +1,4 @@
+import { policeCases } from "@/lib/discrimination/police-cases";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -100,36 +101,6 @@ const FINDINGS: { title: string; text: string }[] = [
   },
 ];
 
-const CASES: { name: string; visible: string; established: string; extent: string; correction: string }[] = [
-  {
-    name: "Sweden · Clearview AI",
-    visible: "Supervisor acted after media reports, February 2020.",
-    established: "Breaches found in February 2021. The SEK 2.5 million penalty was annulled on appeal in November 2022.",
-    extent: "Extent rests on police replies. The supervisor could not determine what happened to the uploaded data.",
-    correction: "Orders documented. Execution and status after appeal not established.",
-  },
-  {
-    name: "Belgium · Clearview AI",
-    visible: "Supervisor acted after press, March 2020. A first inquiry was closed on an answer later found incorrect.",
-    established: "Unlawful use established in February 2022, after a second press report.",
-    extent: "No logs in police databases. The 78-search figure came from the vendor and could not be verified.",
-    correction: "Deletion request and proof ordered. Execution not established.",
-  },
-  {
-    name: "Belgium · Brussels Airport",
-    visible: "Supervisor learned of the system from the police commissioner-general’s press interview, July 2019. It states it was not aware of it.",
-    established: "No legal basis for a biometric database.",
-    extent: "No logs or alert figures reported.",
-    correction: "Biometric processing halted, September 2019. Deletion of snapshots not established.",
-  },
-  {
-    name: "France · BriefCam facial function",
-    visible: "Controls followed the Disclose investigation, November 2023.",
-    established: "One use outside the legal framework.",
-    extent: "Logs expired after 365 days. The count rests on the services’ declarations.",
-    correction: "Formal notices, November 2024. Execution not established.",
-  },
-];
 
 const OPEN_ITEMS: string[] = [
   "Full judgment of the Administrative Court of Appeal in Stockholm, case 7678-21, 7 November 2022.",
@@ -268,8 +239,8 @@ export default function PoliceFacialRecognitionResearchPage() {
               </tr>
             </thead>
             <tbody>
-              {CASES.map((c) => (
-                <tr key={c.name} style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+              {policeCases.map((c) => (
+                <tr id={c.id} key={c.name} style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                   <td style={tdStyle}><strong style={{ color: "#fff" }}>{c.name}</strong></td>
                   <td style={tdCell}>{c.visible}</td>
                   <td style={tdCell}>{c.established}</td>

@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   if (!success) return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
 
   try {
-    // High-risk / prohibited systems with NO known FRIA — the core of the expert question.
+    // High-risk systems with NO known FRIA — the core of the expert question.
     const sysRows = await db.execute(sql`
       SELECT s.id, s.name, s.annex_area, s.risk_tier, s.countries, s.legal_basis,
              s.affects_children, s.affects_migrants,
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
              s.provenance::text AS provenance
       FROM rg_systems s
       LEFT JOIN rg_providers p ON p.id = s.provider_id
-      WHERE s.risk_tier IN ('high_risk','prohibited') AND s.fria_known = FALSE
+      WHERE s.risk_tier = 'high_risk' AND s.fria_known = FALSE
       ORDER BY
         CASE s.provenance WHEN 'expert_validated' THEN 0 WHEN 'verified' THEN 1 ELSE 2 END,
         s.annex_area
