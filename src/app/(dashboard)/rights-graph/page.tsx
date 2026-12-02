@@ -53,6 +53,7 @@ export default function RightsGraphPage() {
         <p style={{ fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", maxWidth: 780, marginBottom: 36 }}>
           A living map of real AI systems deployed across the EU: what they do, who runs them, which fundamental rights they touch, and whether a Fundamental Rights Impact Assessment is known to exist. Every entry carries its primary source. The map is deliberately small and rigorous — it grows through verified expert contribution, not scraping.
         </p>
+        <p style={{marginBottom:20}}><a style={{color:"#9db9ff",textDecoration:"underline"}} href="/rights-graph/smart-glasses#operations">Trace smart-glasses operations, actors and remedies</a></p>
 
         {/* The 30-second demo */}
         {s && (

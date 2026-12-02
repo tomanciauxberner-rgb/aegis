@@ -89,6 +89,7 @@ export default function ScenarioPage() {
         <p style={{ fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", maxWidth: 760, marginBottom: 36 }}>
           The Digital Omnibus has been in force since 27 July 2026 and the high-risk dates are now fixed. The open question is no longer when, but whether your system is in scope, who owes a fundamental-rights assessment, and how strictly your national authority will read it. Describe your system and Aegis projects the plausible regulatory futures, your deadline, your exposure, and where the experts diverge. Every output is sourced. None of it is legal advice.
         </p>
+        <p style={{marginBottom:20}}><a style={{color:"#9db9ff",textDecoration:"underline"}} href="/rights-graph/smart-glasses#protocol">Run the bystander test for smart glasses</a></p>
 
         {/* INPUT */}
         <div style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: 24, background: "rgba(255,255,255,0.02)", marginBottom: 32 }}>

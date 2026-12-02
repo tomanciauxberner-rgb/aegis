@@ -44,6 +44,7 @@ export default function PrecedentsPage() {
         <p style={{ fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", maxWidth: 800, marginBottom: 12 }}>
           When you assess a deployment, the first question is rarely &quot;what does the Act say&quot; — it&apos;s &quot;has a court or authority already ruled on something like this?&quot; Aegis links every mapped high-risk system to the binding and persuasive precedents in its regulatory sector: the holding, the court, how strongly it binds.
         </p>
+        <p style={{marginBottom:20}}><a style={{color:"#9db9ff",textDecoration:"underline"}} href="/rights-graph/smart-glasses#germany">Smart glasses: German policy position and Dutch interim proceedings</a></p>
         {data?.note && (
           <div style={{ display: "inline-block", fontSize: 12, color: "rgba(255,255,255,0.6)", border: "1px solid rgba(160,107,255,0.3)", background: "rgba(160,107,255,0.06)", borderRadius: 8, padding: "8px 12px", marginBottom: 36 }}>
             {data.note}
