@@ -784,25 +784,92 @@ export default async function HomePage() {
           color: #e8eaf0;
           transform: translateY(-2px);
         }
-        .footer-text {
-          font-family: var(--font-mono), monospace;
-          font-size: 10px;
-          color: #1e3a5f;
-          letter-spacing: 0.1em;
-          text-align: center;
+        .why-aegis {
+          width: 100%;
+          margin-top: 40px;
+          padding: clamp(36px, 6vw, 72px) 0;
+          border-top: 1px solid var(--color-border-accent);
+          text-align: left;
+          scroll-margin-top: 24px;
         }
+        .why-aegis h2, .footer-brand {
+          font: 700 13px/1.5 var(--font-mono);
+          letter-spacing: 0.15em;
+          text-transform: uppercase;
+          color: var(--color-cyan);
+        }
+        .why-aegis-lead {
+          max-width: 820px;
+          margin: 18px 0 36px;
+          font: 600 clamp(28px, 4vw, 42px)/1.2 var(--font-display);
+          letter-spacing: -0.02em;
+          text-wrap: balance;
+        }
+        .why-aegis-body {
+          display: grid;
+          grid-template-columns: 1.6fr 1fr;
+          gap: clamp(32px, 6vw, 80px);
+          align-items: start;
+          color: var(--color-text-muted);
+        }
+        .why-aegis-copy p { font-size: 16px; }
+        .why-aegis-copy p + p { margin-top: 16px; }
+        .why-aegis-body strong { color: var(--color-text); }
+        .why-aegis figure {
+          border-left: 2px solid var(--color-cyan);
+          padding-left: clamp(20px, 2.5vw, 36px);
+        }
+        .why-aegis blockquote {
+          font: italic 400 clamp(22px, 2.2vw, 28px)/1.4 var(--font-display);
+          color: var(--color-text);
+          text-wrap: pretty;
+        }
+        .why-aegis figcaption {
+          margin-top: 24px;
+          font-size: 14px;
+          color: var(--color-text-dim);
+        }
+        .why-aegis figcaption strong { display: block; font-size: 16px; }
+        .landing-footer {
+          position: relative;
+          width: 100%;
+          max-width: 1060px;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: 24px;
+          padding-top: 32px;
+          border-top: 1px solid var(--color-border-accent);
+          color: var(--color-text-muted);
+        }
+        .footer-brand { margin-bottom: 8px; color: var(--color-text); }
+        .footer-mission, .footer-founder { font-size: 14px; }
+        .footer-founder { color: var(--color-text-dim); }
         .footer-legal {
-          margin-top: 10px;
-          text-align: center;
-          font-size: 12px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px 18px;
+          font-size: 13px;
         }
         .footer-legal a {
-          color: rgba(255,255,255,0.45);
+          padding: 4px 0;
+          color: var(--color-text-muted);
           text-decoration: none;
         }
-        .footer-legal a:hover { color: rgba(255,255,255,0.8); }
-        .footer-legal span { color: rgba(255,255,255,0.25); }
+        .footer-legal a:hover, .footer-legal a:focus-visible {
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          color: var(--color-cyan);
+        }
+        .footer-text {
+          margin-top: 14px;
+          font: 400 11px/1.6 var(--font-mono);
+          color: var(--color-text-dim);
+        }
         @media (max-width: 700px) {
+          .why-aegis-body { grid-template-columns: 1fr; }
+          .why-aegis { margin-top: 16px; }
+          .why-aegis-lead { margin-bottom: 24px; }
           .open-banner { padding: 12px 16px; gap: 8px; }
           .open-mission { font-size: 11px; }
           .landing { padding: 48px 16px 40px; }
@@ -1046,18 +1113,70 @@ export default async function HomePage() {
           <Link href="/overview" className="cta">
             ENTER AEGIS <ArrowRight style={{ width: 18, height: 18 }} />
           </Link>
+
+          <section id="why-aegis" className="why-aegis" aria-labelledby="why-aegis-title">
+            <h2 id="why-aegis-title">Why AEGIS?</h2>
+            <p className="why-aegis-lead">
+              Fundamental rights only have meaning when people can exercise them.
+            </p>
+            <div className="why-aegis-body">
+              <div className="why-aegis-copy">
+                <p>
+                  AEGIS was founded by <strong>Tom Anciaux Berner</strong>, whose longstanding
+                  commitment to fundamental rights, particularly the protection of children in an
+                  increasingly digital world, has shaped the purpose of this initiative.
+                </p>
+                <p>
+                  As artificial intelligence becomes increasingly embedded in education, employment,
+                  healthcare, justice and public services, a fundamental question emerges. How can we
+                  ensure that the rights guaranteed by law remain effective in everyday life?
+                </p>
+                <p><strong>AEGIS was created to help close that gap.</strong></p>
+                <p>
+                  Through independent research, documented evidence and openly accessible tools,
+                  AEGIS seeks to make the impact of technology on fundamental rights visible,
+                  measurable and open to scrutiny across Europe.
+                </p>
+                <p>
+                  Established as a non-profit initiative, AEGIS is built on the conviction that
+                  meaningful progress requires shared knowledge, institutional transparency and
+                  access to evidence for everyone.
+                </p>
+              </div>
+              <figure>
+                <blockquote>
+                  “I believe that the knowledge needed to defend a fundamental right should be as
+                  accessible to those affected by a decision as it is to those who make it.”
+                </blockquote>
+                <figcaption>
+                  <strong>Tom Anciaux Berner</strong>
+                  Founder of AEGIS<br />
+                  Brussels, Belgium
+                </figcaption>
+              </figure>
+            </div>
+          </section>
         </div>
 
-        <p className="footer-text">© 2026 AEGIS · THINKLANCE AI</p>
-        <p className="footer-legal">
-          <Link href="/legal/privacy">Privacy</Link>
-          <span> · </span>
-          <Link href="/legal/terms">Terms</Link>
-          <span> · </span>
-          <Link href="/legal/notice">Legal notice</Link>
-          <span> · </span>
-          <Link href="/methodology">Methodology</Link>
-        </p>
+        <footer className="landing-footer">
+          <div>
+            <p className="footer-brand">AEGIS</p>
+            <p className="footer-mission">
+              An open, non-profit initiative dedicated to fundamental rights in the digital age.
+            </p>
+            <p className="footer-founder">Founded by Tom Anciaux Berner · Brussels, Belgium</p>
+          </div>
+          <div>
+            <nav className="footer-legal" aria-label="About AEGIS and legal information">
+              <a href="#why-aegis">Why AEGIS?</a>
+              <Link href="/methodology">Methodology</Link>
+              <Link href="/legal/privacy">Privacy</Link>
+              <Link href="/legal/terms">Terms</Link>
+              <Link href="/legal/notice">Legal Notice</Link>
+            </nav>
+            <p className="footer-text">© 2026 AEGIS · ThinkLance AI</p>
+          </div>
+        </footer>
       </main>
     </>
   );
