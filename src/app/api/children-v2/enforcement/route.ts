@@ -25,8 +25,14 @@ interface SectorTrend {
 }
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? "anon";
-  const { success } = await rateLimitDistributed(`children-enforcement:${ip}`, 60);
+  const ip =
+    request.headers.get("x-forwarded-for") ??
+    request.headers.get("x-real-ip") ??
+    "anon";
+  const { success } = await rateLimitDistributed(
+    `children-enforcement:${ip}`,
+    60,
+  );
   if (!success) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
@@ -42,7 +48,7 @@ export async function GET(request: NextRequest) {
           fine_amount_eur,
           severity,
           title_en
-        FROM children_dpa_decisions
+        FROM children_dpa_decisions WHERE is_verified = TRUE
       )
       SELECT
         legal_basis,
@@ -58,7 +64,9 @@ export async function GET(request: NextRequest) {
       ORDER BY country_count DESC, decision_count DESC
     `);
 
-    const patterns: EnforcementPattern[] = (patternsRaw as unknown as Array<Record<string, unknown>>).map((r) => {
+    const patterns: EnforcementPattern[] = (
+      patternsRaw as unknown as Array<Record<string, unknown>>
+    ).map((r) => {
       const countryCount = Number(r.country_count ?? 0);
       const decisionCount = Number(r.decision_count ?? 0);
       let trend: EnforcementPattern["trend_label"] = "emerging";
@@ -88,12 +96,14 @@ export async function GET(request: NextRequest) {
             WHEN 'critical' THEN 5 WHEN 'high' THEN 4 WHEN 'medium' THEN 3
             WHEN 'low' THEN 2 ELSE 1 END
         )::numeric(4,2)                  AS avg_severity_score
-      FROM children_dpa_decisions
+      FROM children_dpa_decisions WHERE is_verified = TRUE
       GROUP BY COALESCE(respondent_sector, 'unspecified')
       ORDER BY decision_count DESC
     `);
 
-    const sectorTrends: SectorTrend[] = (sectorsRaw as unknown as Array<Record<string, unknown>>).map((r) => ({
+    const sectorTrends: SectorTrend[] = (
+      sectorsRaw as unknown as Array<Record<string, unknown>>
+    ).map((r) => ({
       sector: String(r.sector),
       decision_count: Number(r.decision_count ?? 0),
       countries: (r.countries as string[]) ?? [],
@@ -104,7 +114,7 @@ export async function GET(request: NextRequest) {
     const precedentsRaw = await db.execute(sql`
       WITH dpa_bases AS (
         SELECT DISTINCT jsonb_array_elements_text(legal_bases) AS basis
-        FROM children_dpa_decisions
+        FROM children_dpa_decisions WHERE is_verified = TRUE
       )
       SELECT
         jc.id, jc.court, jc.name, jc.citation, jc.year, jc.country,
@@ -119,7 +129,9 @@ export async function GET(request: NextRequest) {
       LIMIT 20
     `);
 
-    const precedents = (precedentsRaw as unknown as Array<Record<string, unknown>>).map((r) => ({
+    const precedents = (
+      precedentsRaw as unknown as Array<Record<string, unknown>>
+    ).map((r) => ({
       id: String(r.id),
       court: String(r.court),
       name: String(r.name),
@@ -132,14 +144,17 @@ export async function GET(request: NextRequest) {
       ai_act_articles: (r.ai_act_articles as string[]) ?? [],
     }));
 
-    return NextResponse.json({
-      patterns,
-      sector_trends: sectorTrends,
-      precedents,
-      generated_at: new Date().toISOString(),
-    }, {
-      headers: { "Cache-Control": "public, max-age=300, s-maxage=300" },
-    });
+    return NextResponse.json(
+      {
+        patterns,
+        sector_trends: sectorTrends,
+        precedents,
+        generated_at: new Date().toISOString(),
+      },
+      {
+        headers: { "Cache-Control": "public, max-age=300, s-maxage=300" },
+      },
+    );
   } catch (e) {
     console.error("[children-v2/enforcement]", e);
     return NextResponse.json({ error: "Database error" }, { status: 500 });

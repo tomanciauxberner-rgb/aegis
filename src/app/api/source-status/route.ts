@@ -5,7 +5,12 @@ type Row = { name: string; dt: string | null; errors: number; detail: string };
 export async function GET() {
   const queries = [
     db.execute(
-      sql`SELECT DISTINCT ON (pipeline) pipeline AS name, completed_at AS dt, errors, concat(inserted,' inserted · ',updated,' updated · ',errors,' errors') AS detail FROM children_ingest_log WHERE completed_at IS NOT NULL ORDER BY pipeline,completed_at DESC`,
+      sql`SELECT DISTINCT ON (pipeline) pipeline AS name, completed_at AS dt, errors, concat(inserted,' inserted · ',updated,' updated · ',skipped,' skipped · ',errors,' errors',
+      CASE WHEN pipeline='children-dsa-reports' THEN CASE
+        WHEN error_details::text ILIKE '%vlop-list empty%' THEN ' · No designation matched'
+        WHEN error_details::text ILIKE '%HTTP %' THEN ' · HTTP request failed'
+        WHEN error_details::text ILIKE '%timeout%' THEN ' · Request timed out'
+        ELSE '' END ELSE '' END) AS detail FROM children_ingest_log WHERE completed_at IS NOT NULL ORDER BY pipeline,completed_at DESC`,
     ),
     db.execute(
       sql`SELECT 'Case law' AS name, completed_at AS dt, errors, concat(inserted,' inserted · ',updated,' updated · ',errors,' errors') AS detail FROM jurisprudence_ingest_log WHERE completed_at IS NOT NULL ORDER BY completed_at DESC LIMIT 1`,
@@ -36,9 +41,14 @@ export async function GET() {
           status:
             r.errors > 0
               ? "Review errors"
-              : !date || Date.now() - Date.parse(date) > days * 86400000
-                ? "Check overdue"
-                : "Recorded",
+              : r.name === "children-edtech-seed"
+                ? "Archive"
+                : r.name === "children-dsa-reports" &&
+                    r.detail.startsWith("0 inserted · 0 updated")
+                  ? "No reports collected"
+                  : !date || Date.now() - Date.parse(date) > days * 86400000
+                    ? "Check overdue"
+                    : "Recorded",
           detail: r.detail,
         };
       });

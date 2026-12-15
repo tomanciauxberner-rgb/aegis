@@ -8,37 +8,38 @@ export interface VlopEntry {
   category: string;
 }
 
-const KNOWN_VLOPS_BUNDLE_MAP: Record<string, string> = {
-  "TikTok": "com.zhiliaoapp.musically",
-  "Instagram": "com.burbn.instagram",
-  "Facebook": "com.facebook.Facebook",
-  "Snapchat": "com.toyopagroup.picaboo",
-  "YouTube": "com.google.ios.youtube",
-  "X": "com.atebits.Tweetie2",
-  "Pinterest": "pinterest",
-  "LinkedIn": "com.linkedin.LinkedIn",
+const KNOWN_VLOPS_BUNDLE_MAP: Record<string, string | null> = {
+  TikTok: "com.zhiliaoapp.musically",
+  Instagram: "com.burbn.instagram",
+  Facebook: "com.facebook.Facebook",
+  Snapchat: "com.toyopagroup.picaboo",
+  YouTube: "com.google.ios.youtube",
+  X: "com.atebits.Tweetie2",
+  Pinterest: "pinterest",
+  LinkedIn: "com.linkedin.LinkedIn",
   "Booking.com": "com.booking.BookingApp",
   "Amazon Store": "com.amazon.Amazon",
-  "AliExpress": "com.alibaba.iAliexpress",
-  "Shein": "com.zzkko",
-  "Temu": "com.einnovation.temu",
-  "Zalando": "de.zalando.mobile",
-  "Wikipedia": "org.wikimedia.wikipedia",
-  "Google Play": null as unknown as string,
-  "Google Search": null as unknown as string,
+  AliExpress: "com.alibaba.iAliexpress",
+  Shein: "com.zzkko",
+  Temu: "com.einnovation.temu",
+  Zalando: "de.zalando.mobile",
+  Wikipedia: "org.wikimedia.wikipedia",
+  "Google Play": null,
+  "Google Search": null,
   "Google Maps": "comgooglemaps",
-  "Bing": "com.microsoft.bing",
-  "Pornhub": null as unknown as string,
-  "Stripchat": null as unknown as string,
-  "XVideos": null as unknown as string,
+  Bing: "com.microsoft.bing",
+  Pornhub: null,
+  Stripchat: null,
+  XVideos: null,
 };
 
 export async function fetchDsaVlopList(): Promise<VlopEntry[]> {
-  const url = "https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses";
+  const url =
+    "https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses";
   const res = await fetch(url, {
     headers: {
       "User-Agent": USER_AGENT,
-      "Accept": "text/html,application/xhtml+xml",
+      Accept: "text/html,application/xhtml+xml",
     },
     signal: AbortSignal.timeout(20_000),
   });
@@ -51,60 +52,123 @@ export async function fetchDsaVlopList(): Promise<VlopEntry[]> {
   return parseVlopList(html);
 }
 
-function parseVlopList(html: string): VlopEntry[] {
+// Separate the Commission designation register from provider report indexes.
+const reportIndexes: Record<string, string> = {
+  Pinterest:
+    "https://policy.pinterest.com/en/digital-services-act-transparency",
+  TikTok: "https://www.tiktok.com/safety/en/transparency/dsa-transparency",
+};
+function plain(html: string) {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;|&#xa0;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+export function parseVlopList(html: string): VlopEntry[] {
   const entries: VlopEntry[] = [];
   const seen = new Set<string>();
-
-  for (const [name, bundleId] of Object.entries(KNOWN_VLOPS_BUNDLE_MAP)) {
-    if (!bundleId) continue;
-    const escName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const mention = new RegExp(`\\b${escName}\\b`, "i");
-    if (!mention.test(html)) continue;
-    if (seen.has(bundleId)) continue;
+  for (const section of html.split(/<h2\b[^>]*>/i).slice(1)) {
+    const [heading, body] = section.split(/<\/h2\s*>/i);
+    if (!body) continue;
+    const service = plain(heading);
+    const name = Object.keys(KNOWN_VLOPS_BUNDLE_MAP).find(
+      (key) => key.toLowerCase() === service.toLowerCase(),
+    );
+    if (!name) continue;
+    const bundleId = KNOWN_VLOPS_BUNDLE_MAP[name];
+    const str = plain(body);
+    if (
+      !bundleId ||
+      seen.has(bundleId) ||
+      /termination of designation|very large online search engine/i.test(str)
+    )
+      continue;
+    const m = str.match(/\b(\d{2})\.(\d{2})\.(20\d{2})\s*:\s*designation\b/i);
+    if (!m) continue;
+    const designationDate = m[3] + "-" + m[2] + "-" + m[1];
+    const dt = Date.parse(designationDate);
+    if (
+      !Number.isFinite(dt) ||
+      new Date(dt).toISOString().slice(0, 10) !== designationDate
+    )
+      continue;
     seen.add(bundleId);
-
-    const dateMatch = html.match(new RegExp(`${escName}[\\s\\S]{0,500}?(\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{4})`, "i"));
-    const designationDate = dateMatch ? normalizeDate(dateMatch[1]) : "2023-04-25";
-
-    const transparencyUrl = extractTransparencyUrl(html, name);
-
     entries.push({
       bundleId,
       name,
       designationDate,
-      transparencyUrl,
+      transparencyUrl: reportIndexes[name] ?? null,
       category: inferCategory(name),
     });
   }
-
   return entries;
 }
 
-function normalizeDate(s: string): string {
-  const months: Record<string, string> = {
-    january: "01", february: "02", march: "03", april: "04", may: "05", june: "06",
-    july: "07", august: "08", september: "09", october: "10", november: "11", december: "12",
-  };
-  const m = s.match(/(\d{1,2})\s+(\w+)\s+(\d{4})/);
-  if (!m) return "2023-04-25";
-  const day = m[1].padStart(2, "0");
-  const month = months[m[2].toLowerCase()] ?? "01";
-  return `${m[3]}-${month}-${day}`;
-}
-
-function extractTransparencyUrl(html: string, name: string): string | null {
-  const escName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`${escName}[\\s\\S]{0,800}?href="(https?://[^"]+transparenc[^"]+)"`, "i");
-  return html.match(re)?.[1] ?? null;
+// Only attribute periods stated on the link itself. Ignore unrelated nearby dates.
+export function parseReportIndex(html: string, base: string) {
+  const entries = new Map<
+    string,
+    { start: string; end: string; url: string; revision: string }
+  >();
+  for (const match of html.matchAll(
+    /<a\b[^>]*\shref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a\s*>/gi,
+  )) {
+    let url: URL;
+    try {
+      url = new URL(match[1].replace(/&amp;/g, "&"), base);
+    } catch {
+      continue;
+    }
+    if (
+      url.protocol !== "https:" ||
+      !/\.(pdf|zip|xlsx|csv)$/i.test(url.pathname)
+    )
+      continue;
+    const label = plain(match[2]);
+    if (!/\bDSA\b.*\btransparency report\b/i.test(label)) continue;
+    const h = label.match(/\bH([12])[\s_-]+(20\d{2})\b/i);
+    if (!h) continue;
+    const start = h[2] + (h[1] === "1" ? "-01-01" : "-07-01");
+    const end = h[2] + (h[1] === "1" ? "-06-30" : "-12-31");
+    const revision = label.match(/\bupdated\s+(\d{4}-\d{2}-\d{2})/i)?.[1] ?? "";
+    if (entries.has(start) && entries.get(start)!.revision >= revision)
+      continue;
+    entries.set(start, { start, end, url: url.href, revision });
+  }
+  return Array.from(entries.values());
 }
 
 function inferCategory(name: string): string {
   const lower = name.toLowerCase();
-  if (lower.includes("tiktok") || lower.includes("snap") || lower.includes("instagram") || lower.includes("facebook") || lower.includes("linkedin") || lower.includes("pinterest") || lower.includes(" x")) return "social_media";
+  if (
+    lower.includes("tiktok") ||
+    lower.includes("snap") ||
+    lower.includes("instagram") ||
+    lower.includes("facebook") ||
+    lower.includes("linkedin") ||
+    lower.includes("pinterest") ||
+    lower === "x"
+  )
+    return "social_media";
   if (lower.includes("youtube")) return "video_sharing";
-  if (lower.includes("amazon") || lower.includes("aliexpress") || lower.includes("shein") || lower.includes("temu") || lower.includes("zalando") || lower.includes("booking")) return "marketplace";
-  if (lower.includes("google") || lower.includes("bing")) return "search_engine";
+  if (
+    lower.includes("amazon") ||
+    lower.includes("aliexpress") ||
+    lower.includes("shein") ||
+    lower.includes("temu") ||
+    lower.includes("zalando") ||
+    lower.includes("booking")
+  )
+    return "marketplace";
+  if (lower.includes("google") || lower.includes("bing"))
+    return "search_engine";
   if (lower.includes("wikipedia")) return "knowledge";
-  if (lower.includes("porn") || lower.includes("strip") || lower.includes("xvideos")) return "adult_content";
+  if (
+    lower.includes("porn") ||
+    lower.includes("strip") ||
+    lower.includes("xvideos")
+  )
+    return "adult_content";
   return "other";
 }

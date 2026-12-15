@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const GRAPH_VIEWS = [
   { href: "/rights-graph", label: "Map" },
   { href: "/rights-graph/discrimination", label: "Discrimination" },
-  { href: "/rights-graph/divergence", label: "Divergence" },
+  { href: "/rights-graph/divergence", label: "Positions" },
   { href: "/rights-graph/fria-gap", label: "FRIA Gap" },
   { href: "/rights-graph/exposure", label: "Exposure" },
   { href: "/rights-graph/precedents", label: "Precedents" },
@@ -16,7 +16,12 @@ export function GraphNav() {
   const pathname = usePathname();
 
   return (
-    <div style={{ background: "#0d1b35", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+    <div
+      style={{
+        background: "#0d1b35",
+        borderBottom: "1px solid rgba(255,255,255,0.08)",
+      }}
+    >
       <nav
         aria-label="Rights Graph views"
         style={{
@@ -45,7 +50,9 @@ export function GraphNav() {
                 textDecoration: "none",
                 whiteSpace: "nowrap",
                 color: isActive ? "#4f7cff" : "#aaccdd",
-                borderBottom: isActive ? "2px solid #4f7cff" : "2px solid transparent",
+                borderBottom: isActive
+                  ? "2px solid #4f7cff"
+                  : "2px solid transparent",
               }}
             >
               {view.label}

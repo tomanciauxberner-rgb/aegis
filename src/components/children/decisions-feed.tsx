@@ -4,12 +4,35 @@ import { useEffect, useState } from "react";
 import { ExternalLink, Loader2, Search, X } from "lucide-react";
 import type { DecisionsResponse, DpaDecisionItem } from "@/types/children-ui";
 
-const SEVERITY_STYLES: Record<string, { bg: string; text: string; border: string }> = {
-  critical:      { bg: "var(--color-danger-soft)",  text: "var(--color-danger)",  border: "var(--color-danger)" },
-  high:          { bg: "var(--color-gold-soft)",    text: "var(--color-gold)",    border: "var(--color-gold)" },
-  medium:        { bg: "var(--color-accent-soft)",  text: "var(--color-accent)",  border: "var(--color-accent)" },
-  low:           { bg: "var(--color-cyan-soft)",    text: "var(--color-cyan)",    border: "var(--color-cyan)" },
-  informational: { bg: "var(--color-surface-2)",    text: "var(--color-text-dim)",border: "var(--color-border)" },
+const SEVERITY_STYLES: Record<
+  string,
+  { bg: string; text: string; border: string }
+> = {
+  critical: {
+    bg: "var(--color-danger-soft)",
+    text: "var(--color-danger)",
+    border: "var(--color-danger)",
+  },
+  high: {
+    bg: "var(--color-gold-soft)",
+    text: "var(--color-gold)",
+    border: "var(--color-gold)",
+  },
+  medium: {
+    bg: "var(--color-accent-soft)",
+    text: "var(--color-accent)",
+    border: "var(--color-accent)",
+  },
+  low: {
+    bg: "var(--color-cyan-soft)",
+    text: "var(--color-cyan)",
+    border: "var(--color-cyan)",
+  },
+  informational: {
+    bg: "var(--color-surface-2)",
+    text: "var(--color-text-dim)",
+    border: "var(--color-border)",
+  },
 };
 
 const OUTCOME_LABELS: Record<string, string> = {
@@ -22,7 +45,14 @@ const OUTCOME_LABELS: Record<string, string> = {
   guidance: "Guidance",
 };
 
-const SECTORS = ["edtech", "social_media", "gaming", "streaming", "school", "public_authority"];
+const SECTORS = [
+  "edtech",
+  "social_media",
+  "gaming",
+  "streaming",
+  "school",
+  "public_authority",
+];
 
 interface Props {
   initialCountry?: string;
@@ -54,9 +84,12 @@ export function DecisionsFeed({ initialCountry }: Props) {
     params.set("limit", "50");
 
     fetch(`/api/children-v2/decisions?${params}`, { signal: controller.signal })
-      .then((r) => r.ok ? r.json() : Promise.reject(r))
+      .then((r) => (r.ok ? r.json() : Promise.reject(r)))
       .then((d: DecisionsResponse) => setData(d))
-      .catch((e) => { if (e?.name !== "AbortError") setData({ items: [], total: 0, limit: 50, offset: 0 }); })
+      .catch((e) => {
+        if (e?.name !== "AbortError")
+          setData({ items: [], total: 0, limit: 50, offset: 0 });
+      })
       .finally(() => setLoading(false));
 
     return () => controller.abort();
@@ -86,7 +119,11 @@ export function DecisionsFeed({ initialCountry }: Props) {
           )}
         </div>
 
-        <FilterSelect value={severity} onChange={setSeverity} placeholder="All severities">
+        <FilterSelect
+          value={severity}
+          onChange={setSeverity}
+          placeholder="All severities"
+        >
           <option value="critical">Critical</option>
           <option value="high">High</option>
           <option value="medium">Medium</option>
@@ -94,13 +131,23 @@ export function DecisionsFeed({ initialCountry }: Props) {
           <option value="informational">Informational</option>
         </FilterSelect>
 
-        <FilterSelect value={outcome} onChange={setOutcome} placeholder="All outcomes">
+        <FilterSelect
+          value={outcome}
+          onChange={setOutcome}
+          placeholder="All outcomes"
+        >
           {Object.entries(OUTCOME_LABELS).map(([k, v]) => (
-            <option key={k} value={k}>{v}</option>
+            <option key={k} value={k}>
+              {v}
+            </option>
           ))}
         </FilterSelect>
 
-        <FilterSelect value={country} onChange={setCountry} placeholder="All countries" />
+        <FilterSelect
+          value={country}
+          onChange={setCountry}
+          placeholder="All countries"
+        />
       </div>
 
       {loading ? (
@@ -112,11 +159,14 @@ export function DecisionsFeed({ initialCountry }: Props) {
       ) : (
         <>
           <div className="text-xs text-[var(--color-text-dim)] px-1">
-            {data.total.toLocaleString()} {data.total === 1 ? "decision" : "decisions"}
+            {data.total.toLocaleString()}{" "}
+            {data.total === 1 ? "decision" : "decisions"}
             {qDebounced && ` for "${qDebounced}"`}
           </div>
           <ul className="space-y-3">
-            {data.items.map((d) => <DecisionCard key={d.id} d={d} />)}
+            {data.items.map((d) => (
+              <DecisionCard key={d.id} d={d} />
+            ))}
           </ul>
         </>
       )}
@@ -125,7 +175,10 @@ export function DecisionsFeed({ initialCountry }: Props) {
 }
 
 function FilterSelect({
-  value, onChange, placeholder, children,
+  value,
+  onChange,
+  placeholder,
+  children,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -139,7 +192,12 @@ function FilterSelect({
       className="text-sm rounded-md bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] py-2 px-3 focus:outline-none focus:border-[var(--color-accent)]"
     >
       <option value="">{placeholder}</option>
-      {children ?? COUNTRIES_EU27.map((c) => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
+      {children ??
+        COUNTRIES_EU27.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.flag} {c.name}
+          </option>
+        ))}
     </select>
   );
 }
@@ -147,7 +205,10 @@ function FilterSelect({
 function DecisionCard({ d }: { d: DpaDecisionItem }) {
   const sev = SEVERITY_STYLES[d.severity] ?? SEVERITY_STYLES.medium;
   const country = COUNTRIES_EU27.find((c) => c.code === d.countryCode);
-  const fine = d.fineAmountEur && d.fineAmountEur > 0 ? formatEurFine(d.fineAmountEur) : null;
+  const fine =
+    d.fineAmountEur && d.fineAmountEur > 0
+      ? formatEurFine(d.fineAmountEur)
+      : null;
 
   return (
     <li
@@ -159,7 +220,11 @@ function DecisionCard({ d }: { d: DpaDecisionItem }) {
           <span className="text-base">{country?.flag ?? "🇪🇺"}</span>
           <span
             className="text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded border"
-            style={{ background: sev.bg, color: sev.text, borderColor: sev.border }}
+            style={{
+              background: sev.bg,
+              color: sev.text,
+              borderColor: sev.border,
+            }}
           >
             {d.severity}
           </span>
@@ -172,38 +237,58 @@ function DecisionCard({ d }: { d: DpaDecisionItem }) {
             </span>
           )}
           <span className="text-xs text-[var(--color-text-dim)]">
-            {new Date(d.decisionDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+            {new Date(d.decisionDate).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
           </span>
         </div>
         {fine && (
-          <span className="text-sm font-semibold text-[var(--color-danger)] whitespace-nowrap">{fine}</span>
+          <span className="text-sm font-semibold text-[var(--color-danger)] whitespace-nowrap">
+            {fine}
+          </span>
         )}
       </div>
 
-      <h3 className="text-sm font-semibold text-[var(--color-text)] mb-1 leading-snug">{d.titleEn}</h3>
+      <h3 className="text-sm font-semibold text-[var(--color-text)] mb-1 leading-snug">
+        {d.titleEn}
+      </h3>
       {d.titleOriginal !== d.titleEn && (
-        <p className="text-[11px] text-[var(--color-text-dim)] italic mb-2 leading-snug">{d.titleOriginal}</p>
+        <p className="text-[11px] text-[var(--color-text-dim)] italic mb-2 leading-snug">
+          {d.titleOriginal}
+        </p>
       )}
-      <p className="text-xs text-[var(--color-text-muted)] mb-3 leading-relaxed">{d.summaryEn}</p>
+      <p className="text-xs text-[var(--color-text-muted)] mb-3 leading-relaxed">
+        {d.summaryEn}
+      </p>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
         {d.respondentName && (
           <span className="text-[var(--color-text-muted)]">
-            <span className="text-[var(--color-text-dim)]">Respondent: </span>{d.respondentName}
+            <span className="text-[var(--color-text-dim)]">Respondent: </span>
+            {d.respondentName}
           </span>
         )}
         {d.respondentSector && (
-          <span className="text-[var(--color-text-dim)]">· {d.respondentSector.replace(/_/g, " ")}</span>
+          <span className="text-[var(--color-text-dim)]">
+            · {d.respondentSector.replace(/_/g, " ")}
+          </span>
         )}
         {d.ageRangeAffected && (
-          <span className="text-[var(--color-text-dim)]">· age: {d.ageRangeAffected}</span>
+          <span className="text-[var(--color-text-dim)]">
+            · age: {d.ageRangeAffected}
+          </span>
         )}
       </div>
 
       {d.legalBases.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {d.legalBases.map((b) => (
-            <span key={b} className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--color-surface-2)] text-[var(--color-text-muted)]">
+            <span
+              key={b}
+              className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--color-surface-2)] text-[var(--color-text-muted)]"
+            >
               {b.replace(/_/g, " ")}
             </span>
           ))}
@@ -225,8 +310,12 @@ function DecisionCard({ d }: { d: DpaDecisionItem }) {
 function EmptyState() {
   return (
     <div className="rounded-lg border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
-      <p className="text-sm text-[var(--color-text-muted)]">No decisions match these filters.</p>
-      <p className="text-xs text-[var(--color-text-dim)] mt-1">DPA ingestion runs daily. New decisions appear within 24h of publication.</p>
+      <p className="text-sm text-[var(--color-text-muted)]">
+        No decisions match these filters.
+      </p>
+      <p className="text-xs text-[var(--color-text-dim)] mt-1">
+        Only records marked as verified appear in this search.
+      </p>
     </div>
   );
 }
@@ -238,18 +327,31 @@ function formatEurFine(n: number): string {
 }
 
 const COUNTRIES_EU27 = [
-  { code: "AT", name: "Austria",     flag: "🇦🇹" }, { code: "BE", name: "Belgium",     flag: "🇧🇪" },
-  { code: "BG", name: "Bulgaria",    flag: "🇧🇬" }, { code: "HR", name: "Croatia",     flag: "🇭🇷" },
-  { code: "CY", name: "Cyprus",      flag: "🇨🇾" }, { code: "CZ", name: "Czechia",     flag: "🇨🇿" },
-  { code: "DK", name: "Denmark",     flag: "🇩🇰" }, { code: "EE", name: "Estonia",     flag: "🇪🇪" },
-  { code: "FI", name: "Finland",     flag: "🇫🇮" }, { code: "FR", name: "France",      flag: "🇫🇷" },
-  { code: "DE", name: "Germany",     flag: "🇩🇪" }, { code: "GR", name: "Greece",      flag: "🇬🇷" },
-  { code: "HU", name: "Hungary",     flag: "🇭🇺" }, { code: "IE", name: "Ireland",     flag: "🇮🇪" },
-  { code: "IT", name: "Italy",       flag: "🇮🇹" }, { code: "LV", name: "Latvia",      flag: "🇱🇻" },
-  { code: "LT", name: "Lithuania",   flag: "🇱🇹" }, { code: "LU", name: "Luxembourg",  flag: "🇱🇺" },
-  { code: "MT", name: "Malta",       flag: "🇲🇹" }, { code: "NL", name: "Netherlands", flag: "🇳🇱" },
-  { code: "PL", name: "Poland",      flag: "🇵🇱" }, { code: "PT", name: "Portugal",    flag: "🇵🇹" },
-  { code: "RO", name: "Romania",     flag: "🇷🇴" }, { code: "SK", name: "Slovakia",    flag: "🇸🇰" },
-  { code: "SI", name: "Slovenia",    flag: "🇸🇮" }, { code: "ES", name: "Spain",       flag: "🇪🇸" },
-  { code: "SE", name: "Sweden",      flag: "🇸🇪" },
+  { code: "AT", name: "Austria", flag: "🇦🇹" },
+  { code: "BE", name: "Belgium", flag: "🇧🇪" },
+  { code: "BG", name: "Bulgaria", flag: "🇧🇬" },
+  { code: "HR", name: "Croatia", flag: "🇭🇷" },
+  { code: "CY", name: "Cyprus", flag: "🇨🇾" },
+  { code: "CZ", name: "Czechia", flag: "🇨🇿" },
+  { code: "DK", name: "Denmark", flag: "🇩🇰" },
+  { code: "EE", name: "Estonia", flag: "🇪🇪" },
+  { code: "FI", name: "Finland", flag: "🇫🇮" },
+  { code: "FR", name: "France", flag: "🇫🇷" },
+  { code: "DE", name: "Germany", flag: "🇩🇪" },
+  { code: "GR", name: "Greece", flag: "🇬🇷" },
+  { code: "HU", name: "Hungary", flag: "🇭🇺" },
+  { code: "IE", name: "Ireland", flag: "🇮🇪" },
+  { code: "IT", name: "Italy", flag: "🇮🇹" },
+  { code: "LV", name: "Latvia", flag: "🇱🇻" },
+  { code: "LT", name: "Lithuania", flag: "🇱🇹" },
+  { code: "LU", name: "Luxembourg", flag: "🇱🇺" },
+  { code: "MT", name: "Malta", flag: "🇲🇹" },
+  { code: "NL", name: "Netherlands", flag: "🇳🇱" },
+  { code: "PL", name: "Poland", flag: "🇵🇱" },
+  { code: "PT", name: "Portugal", flag: "🇵🇹" },
+  { code: "RO", name: "Romania", flag: "🇷🇴" },
+  { code: "SK", name: "Slovakia", flag: "🇸🇰" },
+  { code: "SI", name: "Slovenia", flag: "🇸🇮" },
+  { code: "ES", name: "Spain", flag: "🇪🇸" },
+  { code: "SE", name: "Sweden", flag: "🇸🇪" },
 ];

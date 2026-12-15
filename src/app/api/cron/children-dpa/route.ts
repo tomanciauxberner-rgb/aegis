@@ -27,18 +27,25 @@ export async function GET(request: NextRequest) {
     .values({ pipeline: PIPELINE })
     .returning();
 
-  let inserted = 0, updated = 0, skipped = 0, errors = 0;
+  let inserted = 0,
+    updated = 0,
+    skipped = 0,
+    errors = 0;
   const errorDetails: string[] = [];
 
   try {
     const dpas = await db
       .select()
       .from(childrenDpaRegistry)
-      .where(and(
-        eq(childrenDpaRegistry.isActive, true),
-        eq(childrenDpaRegistry.ingestStrategy, "rss"),
-      ))
-      .orderBy(sql`COALESCE(${childrenDpaRegistry.lastIngestedAt}, '1970-01-01'::timestamptz) ASC`)
+      .where(
+        and(
+          eq(childrenDpaRegistry.isActive, true),
+          eq(childrenDpaRegistry.ingestStrategy, "rss"),
+        ),
+      )
+      .orderBy(
+        sql`COALESCE(${childrenDpaRegistry.lastIngestedAt}, '1970-01-01'::timestamptz) ASC`,
+      )
       .limit(MAX_DPAS_PER_RUN);
 
     if (dpas.length === 0) {
@@ -70,7 +77,12 @@ export async function GET(request: NextRequest) {
         }
 
         for (const dec of decisions) {
-          const res = await upsertDecision(dpa.id, dpa.countryCode, dpa.languageCode, dec);
+          const res = await upsertDecision(
+            dpa.id,
+            dpa.countryCode,
+            dpa.languageCode,
+            dec,
+          );
           if (res === "inserted") inserted++;
           else if (res === "updated") updated++;
           else skipped++;
@@ -88,15 +100,24 @@ export async function GET(request: NextRequest) {
     errorDetails.push(`fatal: ${e instanceof Error ? e.message : String(e)}`);
   }
 
-  await db.update(childrenIngestLog).set({
-    completedAt: new Date(),
-    inserted, updated, skipped, errors,
-    errorDetails,
-  }).where(eq(childrenIngestLog.id, log.id));
+  await db
+    .update(childrenIngestLog)
+    .set({
+      completedAt: new Date(),
+      inserted,
+      updated,
+      skipped,
+      errors,
+      errorDetails,
+    })
+    .where(eq(childrenIngestLog.id, log.id));
 
   return NextResponse.json({
     pipeline: PIPELINE,
-    inserted, updated, skipped, errors,
+    inserted,
+    updated,
+    skipped,
+    errors,
     errorDetails,
     timestamp: new Date().toISOString(),
   });
@@ -136,20 +157,24 @@ async function upsertDecision(
     })
     .onConflictDoUpdate({
       target: [childrenDpaDecisions.dpaId, childrenDpaDecisions.externalId],
+      setWhere: eq(childrenDpaDecisions.isVerified, false),
       set: {
-        titleOriginal:    sql`excluded.title_original`,
-        titleEn:          sql`excluded.title_en`,
-        summaryEn:        sql`excluded.summary_en`,
-        outcome:          sql`excluded.outcome`,
-        fineAmountEur:    sql`excluded.fine_amount_eur`,
-        respondentName:   sql`excluded.respondent_name`,
+        titleOriginal: sql`excluded.title_original`,
+        titleEn: sql`excluded.title_en`,
+        summaryEn: sql`excluded.summary_en`,
+        outcome: sql`excluded.outcome`,
+        fineAmountEur: sql`excluded.fine_amount_eur`,
+        respondentName: sql`excluded.respondent_name`,
         respondentSector: sql`excluded.respondent_sector`,
-        legalBases:       sql`excluded.legal_bases`,
-        severity:         sql`excluded.severity`,
-        sourceUrl:        sql`excluded.source_url`,
+        legalBases: sql`excluded.legal_bases`,
+        severity: sql`excluded.severity`,
+        sourceUrl: sql`excluded.source_url`,
       },
     })
-    .returning({ id: childrenDpaDecisions.id, createdAt: childrenDpaDecisions.createdAt });
+    .returning({
+      id: childrenDpaDecisions.id,
+      createdAt: childrenDpaDecisions.createdAt,
+    });
 
   if (result.length === 0) return "skipped";
   const row = result[0];

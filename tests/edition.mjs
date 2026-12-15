@@ -167,7 +167,62 @@ test("article 27 scope review is conditional", () => {
     );
 });
 
-import {riskScore} from "../src/lib/fria/scoring.ts"
-test("assessment ratings use consistent thresholds",()=>{
- for(const [a,b,c] of [["minimal","minimal","minimal"],["low","low","low"],["medium","low","medium"],["medium","high","high"],["high","critical","critical"]])assert.equal(riskScore(a,b),c)
-})
+import { riskScore } from "../src/lib/fria/scoring.ts";
+test("assessment ratings use consistent thresholds", () => {
+  for (const [a, b, c] of [
+    ["minimal", "minimal", "minimal"],
+    ["low", "low", "low"],
+    ["medium", "low", "medium"],
+    ["medium", "high", "high"],
+    ["high", "critical", "critical"],
+  ])
+    assert.equal(riskScore(a, b), c);
+});
+import { publicRecords } from "../src/lib/children/public-records.ts";
+import {
+  parseVlopList,
+  parseReportIndex,
+} from "../src/lib/children/dsa-vlop-client.ts";
+test("Only dated service headings identify active designated platforms", () => {
+  const result = parseVlopList(
+    "<h2><span>TikTok</span></h2>25.04.2023: designation <p>X</p><h2>Temu</h2>04.05.2025: press release<h2>Instagram</h2>25.04.2023: designation 27.05.2025: termination of designation<h2>Pinterest</h2>31.02.2025: designation",
+  );
+  assert.deepEqual(
+    result.map((r) => [r.name, r.designationDate]),
+    [["TikTok", "2023-04-25"]],
+  );
+});
+test("Prefer revised reports for the same period, ignore dates outside the link", () => {
+  const links = parseReportIndex(
+    '<a href="/updated.zip"><strong>H1 2026 DSA Transparency Report</strong> (Updated 2026-10-08)</a><a href="/old.zip">H1 2026 DSA Transparency Report</a> H2 2025 <a href="/other.pdf">report</a>',
+    "https://policy.pinterest.com/en/digital-services-act-transparency",
+  );
+  assert.deepEqual(links, [
+    {
+      start: "2026-01-01",
+      end: "2026-06-30",
+      revision: "2026-10-08",
+      url: "https://policy.pinterest.com/updated.zip",
+    },
+  ]);
+});
+test("Child rights entries cite a dated primary publication and identify the review question", () => {
+  assert.equal(
+    new Set(publicRecords.map((x) => x.url)).size,
+    publicRecords.length,
+  );
+  for (const row of publicRecords) {
+    assert.equal(new URL(row.url).protocol, "https:");
+    assert.equal(new Date(row.date).toISOString().slice(0, 10), row.date);
+    assert.ok(row.status && row.author && row.question.includes("?"));
+  }
+  assert.match(
+    read("children-v2/decisions"),
+    /eq\(childrenDpaDecisions.isVerified, true\)/,
+  );
+  assert.match(
+    read("cron/children-dpa"),
+    /setWhere: eq\(childrenDpaDecisions.isVerified, false\)/,
+  );
+  assert.ok(!read("systems").includes("requiresFria: isHighRisk"));
+});

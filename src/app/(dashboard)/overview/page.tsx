@@ -29,6 +29,8 @@ const sections = [
       ["Compare regulatory positions", "/rights-graph/divergence"],
       ["Find related decisions by sector", "/rights-graph/precedents"],
       ["Explore children’s digital rights", "/children"],
+      ["Compare TikTok account visibility findings", "/children?topic=dsa"],
+      ["Check who ranks Parcoursup applications", "/children?topic=edtech"],
     ],
   ],
   [

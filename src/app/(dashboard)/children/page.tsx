@@ -11,8 +11,8 @@ import {
   Trophy,
   ShieldAlert,
 } from "lucide-react";
-import { DsaMinorsTracker } from "@/components/children/dsa-minors-tracker";
-import { EnforcementTab } from "@/components/children/enforcement-tab";
+import { PublicRecords } from "@/components/children/public-records";
+import { DecisionsFeed } from "@/components/children/decisions-feed";
 import { AppTab } from "@/components/children/app-tab";
 import { EdtechTab } from "@/components/children/edtech-tab";
 import { GdprAgeMap } from "@/components/children/gdpr-age-map";
@@ -38,21 +38,21 @@ const TABS: { key: Tab; label: string; icon: typeof Gavel; desc: string }[] = [
   },
   {
     key: "policy",
-    label: "Forward Signal",
+    label: "Policy",
     icon: Radar,
-    desc: "Action windows · deadlines",
+    desc: "Proposals and monitoring",
   },
   {
     key: "dsa",
-    label: "DSA Minors",
+    label: "DSA records",
     icon: ShieldAlert,
-    desc: "Art. 28 enforcement · Commission",
+    desc: "Designations and preliminary findings",
   },
   {
     key: "decisions",
     label: "Enforcement",
     icon: Gavel,
-    desc: "Cross-border patterns + case law",
+    desc: "Authority decisions",
   },
   {
     key: "apps",
@@ -62,15 +62,15 @@ const TABS: { key: Tab; label: string; icon: typeof Gavel; desc: string }[] = [
   },
   {
     key: "edtech",
-    label: "EdTech map",
+    label: "Education",
     icon: GraduationCap,
-    desc: "Annex III national systems",
+    desc: "Admissions and archived sources",
   },
   {
     key: "gdpr",
     label: "GDPR Art. 8",
     icon: Scale,
-    desc: "Fragmented age of consent",
+    desc: "National thresholds",
   },
   {
     key: "scanner",
@@ -82,6 +82,31 @@ const TABS: { key: Tab; label: string; icon: typeof Gavel; desc: string }[] = [
 
 export default function ChildrenPage() {
   const [tab, setTab] = useState<Tab>("index");
+  useEffect(() => {
+    const sync = () =>
+      setTab(
+        TABS.find(
+          (t) => t.key === new URLSearchParams(location.search).get("topic"),
+        )?.key ?? "index",
+      );
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  useEffect(() => {
+    if (location.hash.startsWith("#record-"))
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ block: "center" });
+  }, [tab]);
+  function openTopic(key: Tab) {
+    if (tab === key) return;
+    const url = new URL(location.href);
+    url.hash = "";
+    url.searchParams.set("topic", key);
+    window.history.pushState(null, "", url);
+    setTab(key);
+  }
   return (
     <div className="px-4 md:px-6 py-6 max-w-7xl mx-auto">
       <header className="mb-6">
@@ -94,10 +119,9 @@ export default function ChildrenPage() {
           </span>
         </div>
         <p className="text-sm text-[var(--color-text-muted)] max-w-3xl">
-          Forward intelligence on EU minors&apos; digital rights: policy signals
-          from FRA, EDPB &amp; agencies, DPA decisions, app market exposure,
-          EdTech AI Act classification, and fragmented GDPR Article 8 age of
-          consent.
+          Check who can see a child’s posts, trace who ranks an application or
+          examine a consent question. Each selected publication links to its
+          source.
         </p>
       </header>
 
@@ -108,7 +132,8 @@ export default function ChildrenPage() {
           return (
             <button
               key={t.key}
-              onClick={() => setTab(t.key)}
+              aria-pressed={active}
+              onClick={() => openTopic(t.key)}
               className={`group inline-flex items-center gap-2 px-3 md:px-4 py-2.5 -mb-px text-sm font-medium border-b-2 transition-colors ${
                 active
                   ? "border-[var(--color-accent)] text-[var(--color-text)]"
@@ -167,9 +192,30 @@ export default function ChildrenPage() {
             </p>
           </section>
         )}
-        {tab === "policy" && <PolicyTab />}
-        {tab === "dsa" && <DsaMinorsTracker />}
-        {tab === "decisions" && <EnforcementTab />}
+        {(tab === "dsa" ||
+          tab === "decisions" ||
+          tab === "edtech" ||
+          tab === "policy") && <PublicRecords topic={tab} />}
+        {tab === "policy" && (
+          <details>
+            <summary className="cursor-pointer mb-4">
+              Automated monitoring · unverified leads
+            </summary>
+            <p className="text-sm mb-4">
+              Verify each source, date and summary before citation.
+            </p>
+            <PolicyTab />
+          </details>
+        )}
+
+        {tab === "decisions" && (
+          <details>
+            <summary className="cursor-pointer mb-4">
+              Search additional verified records
+            </summary>
+            <DecisionsFeed />
+          </details>
+        )}
         {tab === "apps" && <AppTab />}
         {tab === "edtech" && <EdtechTab />}
         {tab === "gdpr" && <GdprAgeMap />}
