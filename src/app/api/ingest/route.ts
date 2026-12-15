@@ -3,22 +3,63 @@ import { createClient } from "@/lib/supabase/server";
 import { insertSignals, buildExternalId } from "@/lib/signal-inserter";
 import { rateLimit } from "@/lib/rate-limit";
 import { canContribute } from "@/lib/auth/contributor";
-import { verifyAgainstSource, classifySourceTier } from "@/lib/ingest/verify";
+import {
+  verifyAgainstSource,
+  findLiteral,
+  classifySourceTier,
+} from "@/lib/ingest/verify";
 
 const EU27 = new Set([
-  "AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR",
-  "DE","GR","HU","IE","IT","LV","LT","LU","MT","NL",
-  "PL","PT","RO","SK","SI","ES","SE",
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "FR",
+  "DE",
+  "GR",
+  "HU",
+  "IE",
+  "IT",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SK",
+  "SI",
+  "ES",
+  "SE",
 ]);
 
 const VALID_GROUPS = new Set([
-  "african_descent","roma","muslims","lgbtiq","women",
-  "disabilities","migrants","jews","general",
+  "african_descent",
+  "roma",
+  "muslims",
+  "lgbtiq",
+  "women",
+  "disabilities",
+  "migrants",
+  "jews",
+  "general",
 ]);
 
 const VALID_SECTORS = new Set([
-  "employment","education","housing","healthcare",
-  "law_enforcement","essential_services","online","justice",
+  "employment",
+  "education",
+  "housing",
+  "healthcare",
+  "law_enforcement",
+  "essential_services",
+  "online",
+  "justice",
 ]);
 
 interface ExtractedDataPoint {
@@ -35,7 +76,10 @@ interface ExtractedDataPoint {
   evidence_quote: string;
 }
 
-function deriveSeverity(value: number, euAvg: number | null): "critical" | "elevated" | "watch" {
+function deriveSeverity(
+  value: number,
+  euAvg: number | null,
+): "critical" | "elevated" | "watch" {
   if (euAvg !== null && euAvg > 0) {
     const delta = value - euAvg;
     const ratio = delta / euAvg;
@@ -56,7 +100,9 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -64,7 +110,10 @@ export async function POST(request: NextRequest) {
   const allowed = await canContribute(user.id);
   if (!allowed) {
     return NextResponse.json(
-      { error: "Contributor access required. Viewing is open to all; data contribution is granted to approved contributors." },
+      {
+        error:
+          "Contributor access required. Viewing is open to all; data contribution is granted to approved contributors.",
+      },
       { status: 403 },
     );
   }
@@ -77,12 +126,29 @@ export async function POST(request: NextRequest) {
   }
 
   const { text, sourceLabel, sourceUrl } = body;
+  if (
+    !sourceUrl ||
+    !URL.canParse(sourceUrl) ||
+    !sourceUrl.startsWith("https://") ||
+    sourceUrl.length > 500 ||
+    !sourceLabel?.trim()
+  )
+    return NextResponse.json(
+      { error: "Provide a source name and HTTPS publication URL" },
+      { status: 400 },
+    );
   if (!text || text.trim().length < 50) {
-    return NextResponse.json({ error: "Text must be at least 50 characters" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Text must be at least 50 characters" },
+      { status: 400 },
+    );
   }
 
   if (text.length > 30000) {
-    return NextResponse.json({ error: "Text too long — max 30,000 characters. Split into sections." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Text too long — max 30,000 characters. Split into sections." },
+      { status: 400 },
+    );
   }
 
   try {
@@ -133,7 +199,10 @@ ${text.slice(0, 25000)}`;
     if (!anthropicRes.ok) {
       const err = await anthropicRes.text();
       console.error("[ingest] Anthropic error:", err);
-      return NextResponse.json({ error: "AI extraction failed" }, { status: 502 });
+      return NextResponse.json(
+        { error: "AI extraction failed" },
+        { status: 502 },
+      );
     }
 
     const anthropicData = await anthropicRes.json();
@@ -145,25 +214,43 @@ ${text.slice(0, 25000)}`;
       extracted = JSON.parse(clean);
     } catch {
       console.error("[ingest] Parse error:", rawText.slice(0, 500));
-      return NextResponse.json({ error: "Failed to parse AI response", raw: rawText.slice(0, 200) }, { status: 502 });
+      return NextResponse.json(
+        { error: "Failed to parse AI response", raw: rawText.slice(0, 200) },
+        { status: 502 },
+      );
     }
 
     if (!Array.isArray(extracted)) {
-      return NextResponse.json({ error: "AI returned non-array response" }, { status: 502 });
+      return NextResponse.json(
+        { error: "AI returned non-array response" },
+        { status: 502 },
+      );
     }
 
     const rejected: Array<{ indicator: string; reason: string }> = [];
 
     const valid = extracted.filter((dp) => {
-      if (!dp.country || !dp.group_id || !dp.sector || dp.value == null) return false;
+      if (!dp.country || !dp.group_id || !dp.sector || dp.value == null)
+        return false;
       if (dp.country !== "EU" && !EU27.has(dp.country)) return false;
       if (!VALID_GROUPS.has(dp.group_id)) return false;
       if (!VALID_SECTORS.has(dp.sector)) return false;
-      if (dp.value < 0 || dp.value > 100) return false;
+      if (
+        typeof dp.evidence_quote !== "string" ||
+        typeof dp.indicator !== "string" ||
+        !Number.isInteger(dp.year) ||
+        !Number.isFinite(dp.value) ||
+        dp.value < 0 ||
+        dp.value > 100
+      )
+        return false;
 
       const check = verifyAgainstSource(text, dp.evidence_quote, dp.value);
       if (!check.ok) {
-        rejected.push({ indicator: dp.indicator ?? "unknown", reason: check.reason });
+        rejected.push({
+          indicator: dp.indicator ?? "unknown",
+          reason: check.reason,
+        });
         return false;
       }
       return true;
@@ -174,17 +261,18 @@ ${text.slice(0, 25000)}`;
     const euAvgMap: Record<string, number> = {};
     for (const dp of valid) {
       if (dp.country === "EU") {
-        euAvgMap[`${dp.group_id}:${dp.sector}:${dp.indicator}`] = dp.value;
+        euAvgMap[`${dp.group_id}:${dp.sector}:${dp.indicator}:${dp.year}`] =
+          dp.value;
       }
     }
 
     const countryPoints = valid.filter((dp) => dp.country !== "EU");
 
     const signals = countryPoints.map((dp) => {
-      const euKey = `${dp.group_id}:${dp.sector}:${dp.indicator}`;
-      const euAvg = dp.eu_average ?? euAvgMap[euKey] ?? undefined;
+      const euKey = `${dp.group_id}:${dp.sector}:${dp.indicator}:${dp.year}`;
+      const euAvg = euAvgMap[euKey] ?? undefined;
       const severity = deriveSeverity(dp.value, euAvg ?? null);
-      const src = sourceLabel ?? dp.source_label ?? "FRA Report";
+      const src = sourceLabel;
 
       return {
         country: dp.country,
@@ -193,13 +281,29 @@ ${text.slice(0, 25000)}`;
         signal_type: "statistical" as const,
         severity,
         title: `${dp.indicator.replace(/_/g, " ")} — ${dp.group_id.replace(/_/g, " ")}${euAvg ? ` (EU avg: ${euAvg}%)` : ""} (${dp.year})`,
-        summary: dp.summary || `${dp.value}% reported in ${dp.country} (${dp.year}).${euAvg ? ` EU avg: ${euAvg}%.` : ""}`,
+        summary:
+          dp.summary ||
+          `${dp.value}% reported in ${dp.country} (${dp.year}).${euAvg ? ` EU avg: ${euAvg}%.` : ""}`,
         value_observed: dp.value,
         value_eu_avg: euAvg,
         source_label: src,
-        source_url: sourceUrl ?? dp.source_url ?? undefined,
+        source_url: sourceUrl,
+        metadata: {
+          review: "pending",
+          quote: dp.evidence_quote,
+          normalizedOffset: findLiteral(text, dp.evidence_quote),
+          sourceTier,
+          receivedAt: new Date().toISOString(),
+        },
         year_observed: dp.year,
-        external_id: buildExternalId("ingest", dp.country, dp.group_id, dp.sector, dp.indicator, String(dp.year)),
+        external_id: buildExternalId(
+          "ingest",
+          dp.country,
+          dp.group_id,
+          dp.sector,
+          dp.indicator,
+          String(dp.year),
+        ),
       };
     });
 
@@ -209,6 +313,7 @@ ${text.slice(0, 25000)}`;
     }
 
     return NextResponse.json({
+      publication: "pending_review",
       extracted: extracted.length,
       valid: valid.length,
       rejectedUnverified: rejected.length,
@@ -228,6 +333,9 @@ ${text.slice(0, 25000)}`;
     });
   } catch (error) {
     console.error("[ingest] Unexpected error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

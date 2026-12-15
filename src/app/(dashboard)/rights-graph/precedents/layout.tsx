@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Act Case Law by Sector — Rights Precedent System",
+  title: "Case law by sector",
   description:
-    "CJEU, ECHR, DPA and national rulings matched to each regulatory sector, with the holding and its binding force. Every ruling sourced.",
+    "Find decisions by sector. Assess scope and jurisdiction independently.",
   alternates: { canonical: "/rights-graph/precedents" },
   openGraph: {
-    title: "AI Act Case Law by Sector — Rights Precedent System",
+    title: "Case law by sector",
     description:
-      "Binding and persuasive case law for AI deployments, matched by sector — CJEU, ECHR, DPA, national courts.",
+      "Find decisions by sector. Assess scope and jurisdiction independently.",
     url: "/rights-graph/precedents",
     type: "website",
   },
 };
 
-export default function PrecedentsLayout({ children }: { children: React.ReactNode }) {
+export default function PrecedentsLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return <>{children}</>;
 }

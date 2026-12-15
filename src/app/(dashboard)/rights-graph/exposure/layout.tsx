@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Rights Exposure — AI Systems × Fundamental Rights",
-  description:
-    "Which fundamental rights each mapped AI system touches, cross-referenced with documented incidents and sector signals. Every node sourced.",
+  title: "FRIA records and regulatory topics",
+  description: "Two separate views of the AEGIS sample.",
   alternates: { canonical: "/rights-graph/exposure" },
   openGraph: {
-    title: "Rights Exposure — AI Systems × Fundamental Rights",
-    description:
-      "The rights footprint of mapped AI systems, cross-referenced with incidents and sector signals.",
+    title: "FRIA records and regulatory topics",
+    description: "Two separate views of the AEGIS sample.",
     url: "/rights-graph/exposure",
     type: "website",
   },
 };
 
-export default function ExposureLayout({ children }: { children: React.ReactNode }) {
+export default function ExposureLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return <>{children}</>;
 }

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import React from "react";
 import { NextRequest, NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
@@ -21,46 +22,65 @@ const BodySchema = z.object({
       operationalFrequency: z.string(),
       duration: z.string(),
       humanOversightMeasures: z.string(),
+      complaints: z.string().optional(),
     }),
-    affectedGroups: z.array(z.object({
-      populationCode: z.string(),
-      estimatedSize: z.string(),
-      vulnerabilityLevel: z.enum(["minimal", "low", "medium", "high", "critical"]),
-      specificConcerns: z.string(),
-    })),
-    risks: z.array(z.object({
-      id: z.string(),
-      rightsCategoryCode: z.string(),
-      title: z.string(),
-      description: z.string(),
-      likelihood: z.enum(["minimal", "low", "medium", "high", "critical"]),
-      severity: z.enum(["minimal", "low", "medium", "high", "critical"]),
-      dataEvidence: z.array(z.object({
-        indicatorId: z.string(),
-        value: z.number(),
-        country: z.string(),
-        year: z.number(),
-        source: z.string(),
-      })).default([]),
-    })),
-    mitigations: z.array(z.object({
-      id: z.string(),
-      riskId: z.string(),
-      title: z.string(),
-      description: z.string(),
-      responsible: z.string(),
-      deadline: z.string(),
-    })),
+    affectedGroups: z.array(
+      z.object({
+        populationCode: z.string(),
+        estimatedSize: z.string(),
+        vulnerabilityLevel: z.enum([
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "critical",
+        ]),
+        specificConcerns: z.string(),
+      }),
+    ),
+    risks: z.array(
+      z.object({
+        id: z.string(),
+        rightsCategoryCode: z.string(),
+        title: z.string(),
+        description: z.string(),
+        likelihood: z.enum(["minimal", "low", "medium", "high", "critical"]),
+        severity: z.enum(["minimal", "low", "medium", "high", "critical"]),
+        dataEvidence: z
+          .array(
+            z.object({
+              indicatorId: z.string(),
+              value: z.number(),
+              country: z.string(),
+              year: z.number(),
+              source: z.string(),
+            }),
+          )
+          .default([]),
+      }),
+    ),
+    mitigations: z.array(
+      z.object({
+        id: z.string(),
+        riskId: z.string(),
+        title: z.string(),
+        description: z.string(),
+        responsible: z.string(),
+        deadline: z.string(),
+      }),
+    ),
     dpiaReference: z.string(),
     dpiaOverlapNotes: z.string(),
     selectedCases: z.array(z.string()),
-    childAssessment: z.object({
-      ageBands: z.array(z.string()),
-      frameworks: z.array(z.string()),
-      vulnerabilities: z.array(z.string()),
-      bestInterestsNotes: z.string(),
-      ageAssuranceMethod: z.string(),
-    }).optional(),
+    childAssessment: z
+      .object({
+        ageBands: z.array(z.string()),
+        frameworks: z.array(z.string()),
+        vulnerabilities: z.array(z.string()),
+        bestInterestsNotes: z.string(),
+        ageAssuranceMethod: z.string(),
+      })
+      .optional(),
   }),
   systemName: z.string().max(200).default("AI System"),
   orgName: z.string().max(200).default("Organisation"),
@@ -79,7 +99,9 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -95,16 +117,25 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Invalid payload", details: parsed.error.flatten() },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   const { state, systemName, orgName, format } = parsed.data;
 
+  const refNumber =
+    "FRIA-20261215-" +
+    createHash("sha256")
+      .update(JSON.stringify({ state, systemName, orgName }))
+      .digest("hex")
+      .slice(0, 16);
   if (format === "json") {
     const exportData = {
       meta: {
-        format: "aegis-fria-v1",
+        format: "aegis-fria-v2",
+        refNumber,
+        status: "Draft for expert review",
+        source: "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
         generatedAt: new Date().toISOString(),
         systemName,
         orgName,
@@ -116,6 +147,7 @@ export async function POST(request: NextRequest) {
     return new NextResponse(JSON.stringify(exportData, null, 2), {
       headers: {
         "Content-Type": "application/json",
+        "Cache-Control": "no-store",
         "Content-Disposition": `attachment; filename="fria-${systemName.replace(/[^a-z0-9]/gi, "-").toLowerCase()}-${Date.now()}.json"`,
       },
     });
@@ -156,7 +188,8 @@ export async function POST(request: NextRequest) {
       orgName,
       cases,
       generatedAt,
-    }) as any
+      refNumber,
+    }) as any,
   );
 
   const filename = `fria-${systemName.replace(/[^a-z0-9]/gi, "-").toLowerCase()}-${Date.now()}.pdf`;

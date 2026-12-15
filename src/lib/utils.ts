@@ -29,17 +29,4 @@ export function formatDate(date: Date | string): string {
   }).format(new Date(date));
 }
 
-export function riskScore(likelihood: string, severity: string): string {
-  const levels: Record<string, number> = {
-    minimal: 1,
-    low: 2,
-    medium: 3,
-    high: 4,
-    critical: 5,
-  };
-  const score = (levels[likelihood] || 1) * (levels[severity] || 1);
-  if (score <= 4) return "low";
-  if (score <= 9) return "medium";
-  if (score <= 16) return "high";
-  return "critical";
-}
+export { riskScore } from "@/lib/fria/scoring";

@@ -1,0 +1,478 @@
+.review-home :where(p, li, span, div) {
+  font-size: inherit;
+}
+.review-home * {
+  box-sizing: border-box;
+}
+.review-home {
+  margin: 0;
+  color: #14243c;
+  background: #f7f7f3;
+  font:
+    16px/1.53 Arial,
+    sans-serif;
+}
+.review-home header,
+.review-home footer {
+  background: #0d203b;
+  color: white;
+}
+.review-home header > div,
+.review-home main,
+.review-home footer > div {
+  max-width: 1180px;
+  padding: 0 40px;
+  margin: auto;
+}
+.review-home header > div,
+.review-home footer > div,
+.review-home .row,
+.review-home nav,
+.review-home .brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+.review-home header > div {
+  height: 78px;
+}
+.review-home .brand {
+  gap: 9px;
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+.review-home .logo {
+  width: 42px;
+  height: 53px;
+  overflow: hidden;
+}
+.review-home .logo img {
+  display: block;
+  width: 60px;
+  margin: -11px 0 0 -9px;
+}
+.review-home a {
+  color: #15499c;
+  text-underline-offset: 4px;
+}
+.review-home nav a,
+.review-home footer a {
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
+}
+.review-home a:hover {
+  text-decoration: underline;
+}
+.review-home button,
+.review-home select {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.review-home button {
+  border: 0;
+}
+.review-home .k,
+.review-home small {
+  font:
+    600 11px/1.45 "Courier New",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+}
+.review-home .k {
+  color: #25549e;
+}
+.review-home .masthead {
+  padding: 30px 0 21px;
+}
+.review-home .masthead h1,
+.review-home h2,
+.review-home h3,
+.review-home p {
+  margin: 0;
+}
+.review-home h1,
+.review-home h2,
+.review-home h3 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.09;
+  letter-spacing: -0.036em;
+}
+.review-home .masthead h1 {
+  font-size: clamp(36px, 4.2vw, 62px);
+  margin: 10px 0 13px;
+}
+.review-home .masthead p {
+  font-size: 18px;
+  color: #42526a;
+}
+.review-home #switch {
+  display: flex;
+  border-bottom: 1px solid #b9c5d1;
+  gap: 25px;
+}
+.review-home #switch button {
+  padding: 11px 0 13px;
+  background: none;
+  border-bottom: 3px solid transparent;
+  color: #4b596a;
+  font-weight: 600;
+}
+.review-home #switch [aria-pressed="true"] {
+  color: #154bac;
+  border-color: currentColor;
+}
+.review-home #switch button:hover {
+  color: #154bac;
+}
+.review-home .case {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 6%;
+  padding: 36px 0 42px;
+}
+.review-home .lead {
+  align-self: start;
+  padding-top: 10px;
+}
+.review-home h2 {
+  font-size: clamp(31px, 3.4vw, 47px);
+  margin: 14px 0 18px;
+}
+.review-home .lead p {
+  max-width: 510px;
+  color: #37485c;
+  font-size: 17px;
+}
+.review-home .action {
+  padding: 14px 21px;
+  background: #184eb0;
+  color: white;
+  border-radius: 4px;
+  font-weight: bold;
+  display: inline-flex;
+  gap: 18px;
+  align-items: center;
+}
+.review-home .action:hover {
+  background: #0d387e;
+}
+.review-home .lead .action {
+  margin: 23px 0 12px;
+}
+.review-home .lead .quiet {
+  display: block;
+  font-size: 13px;
+  color: #54647a;
+}
+.review-home .evidence {
+  background: white;
+  border: 1px solid #d5dce2;
+  border-top: 3px solid #b18639;
+  padding: 25px 28px;
+}
+.review-home .evidence .k {
+  color: #745321;
+}
+.review-home .fact {
+  margin: 14px 0 8px;
+  line-height: 1.45;
+}
+.review-home .evidence a {
+  font-size: 14px;
+}
+.review-home .evidence .limit {
+  color: #4a586d;
+  font-size: 14px;
+  border-top: 1px solid #d9e0ea;
+  margin-top: 18px;
+  padding-top: 14px;
+}
+.review-home .evidence .limit strong {
+  color: #192d48;
+}
+.review-home #work {
+  border-top: 2px solid #16335c;
+  padding: 35px 0;
+  scroll-margin: 10px;
+}
+.review-home h3 {
+  font-size: 31px;
+  margin: 9px 0 13px;
+}
+.review-home #questions {
+  margin: 22px 0;
+}
+.review-home .test {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 4%;
+  padding: 22px 0;
+  border-top: 1px solid #bdc9d6;
+}
+.review-home .test p {
+  margin: 7px 0 0;
+}
+.review-home .test b {
+  font-size: 19px;
+}
+.review-home .test span {
+  color: #526075;
+  font-size: 15px;
+  display: block;
+  margin: 10px 0 0;
+}
+.review-home label {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+}
+.review-home select,
+.review-home textarea {
+  width: 100%;
+  margin: 5px 0 8px;
+  border: 1px solid #aebacc;
+  padding: 10px;
+  border-radius: 3px;
+  background: white;
+  font-size: 16px;
+}
+.review-home textarea {
+  min-height: 77px;
+  font-family: inherit;
+  resize: vertical;
+}
+.review-home .more {
+  padding: 22px 0 34px;
+  border-top: 1px solid #bcc9d5;
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.review-home .more a {
+  font-weight: bold;
+}
+.review-home .row {
+  flex-wrap: wrap;
+}
+.review-home .muted {
+  color: #526075;
+  font-size: 14px;
+}
+.review-home .file {
+  margin: 14px 0;
+  padding: 16px;
+  background: white;
+  border-left: 3px solid #b18639;
+}
+.review-home footer > div {
+  min-height: 88px;
+  font-size: 13px;
+  padding-block: 22px;
+  flex-wrap: wrap;
+}
+.review-home a:focus-visible,
+.review-home button:focus-visible,
+.review-home select:focus-visible,
+.review-home textarea:focus-visible {
+  outline: 3px solid #cb8528;
+  outline-offset: 4px;
+}
+.review-home #print {
+  background: none;
+  text-decoration: underline;
+  padding: 10px;
+}
+.review-home small {
+  color: #b4c6de;
+}
+.review-home #output {
+  font: 15px/1.55 Arial;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.review-home #copy {
+  margin-left: 10px;
+  background: #e6edf9;
+  padding: 9px 15px;
+}
+@media (max-width: 750px) {
+  .review-home header > div,
+  .review-home main,
+  .review-home footer > div {
+    padding-inline: 19px;
+  }
+  .review-home header > div {
+    height: 61px;
+  }
+  .review-home nav {
+    gap: 12px;
+  }
+  .review-home nav a {
+    font-size: 13px;
+  }
+  .review-home .brand {
+    font-size: 18px;
+  }
+  .review-home .logo {
+    width: 34px;
+    height: 42px;
+  }
+  .review-home .logo img {
+    width: 47px;
+    margin: -8px 0 0 -7px;
+  }
+  .review-home .masthead {
+    padding: 26px 0 16px;
+  }
+  .review-home .masthead p,
+  .review-home .lead p {
+    font-size: 16px;
+  }
+  .review-home #switch {
+    gap: 14px;
+    justify-content: space-between;
+  }
+  .review-home #switch button {
+    font-size: 14px;
+  }
+  .review-home .case,
+  .review-home .test {
+    display: block;
+    padding: 24px 0;
+  }
+  .review-home .evidence {
+    padding: 19px;
+    margin-top: 20px;
+  }
+  .review-home .test > div + div {
+    margin-top: 15px;
+  }
+  .review-home .action {
+    font-size: 15px;
+  }
+  .review-home .more {
+    gap: 12px;
+    flex-direction: column;
+  }
+  .review-home .row {
+    gap: 9px;
+  }
+  .review-home footer > div {
+    gap: 12px;
+  }
+  .review-home .lead .action {
+    margin-top: 17px;
+  }
+  .review-home h2 {
+    margin: 9px 0 12px;
+  }
+}
+@media (max-width: 375px), (max-width: 750px) and (max-height: 730px) {
+  .review-home .masthead .k,
+  .review-home .masthead p {
+    display: none;
+  }
+  .review-home .masthead {
+    padding: 16px 0 2px;
+  }
+  .review-home .masthead h1 {
+    font-size: 29px;
+    margin: 6px 0;
+  }
+  .review-home .lead p {
+    font-size: 15px;
+  }
+  .review-home .lead {
+    padding: 0;
+  }
+  .review-home .case {
+    padding-top: 16px;
+  }
+  .review-home h2 {
+    font-size: 27px;
+  }
+  .review-home nav a:first-child {
+    display: none;
+  }
+  .review-home #switch button {
+    font-size: 13px;
+  }
+}
+@media screen {
+  .review-home #view {
+    display: none;
+  }
+}
+@media print {
+  .review-home {
+    background: white;
+  }
+  .review-home header,
+  .review-home footer,
+  .review-home main > :not(#work),
+  .review-home #work > :not(#view),
+  .review-home #view summary {
+    display: none !important;
+  }
+  .review-home #work,
+  .review-home #view,
+  .review-home #output {
+    display: block !important;
+  }
+  .review-home #work {
+    padding: 0;
+    border: 0;
+  }
+  .review-home #output {
+    font: 10.4pt/1.28 Arial;
+  }
+  @page {
+    margin: 16mm;
+  }
+  .review-home main {
+    padding: 0;
+  }
+}
+.review-home .logo img {
+  max-width: none;
+}
+.review-home :is(select, option, textarea) {
+  color: #14243c;
+  background: white;
+}
+.review-home details {
+  padding: 18px 0 32px;
+}
+.review-home summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.review-home details p,
+.review-home figure {
+  max-width: 760px;
+  margin: 12px 0;
+}
+.review-home .more a {
+  color: #15499c;
+}
+.review-home figcaption strong {
+  display: block;
+}
+@media print {
+  body {
+    background: white !important;
+  }
+  .review-access {
+    display: none !important;
+  }
+  .review-home #view {
+    display: block !important;
+  }
+}

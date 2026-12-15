@@ -6,15 +6,25 @@ import { rateLimitDistributed } from "@/lib/rate-limit";
 export const dynamic = "force-dynamic";
 
 const AREA_LABEL: Record<string, string> = {
-  biometrics: "Biometrics", critical_infra: "Critical infrastructure", education: "Education",
-  employment: "Employment", essential: "Essential services", law_enforcement: "Law enforcement",
-  migration: "Migration & asylum", justice: "Justice & democracy", none: "Outside Annex III",
+  biometrics: "Biometrics",
+  critical_infra: "Critical infrastructure",
+  education: "Education",
+  employment: "Employment",
+  essential: "Essential services",
+  law_enforcement: "Law enforcement",
+  migration: "Migration & asylum",
+  justice: "Justice & democracy",
+  none: "Outside Annex III",
 };
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? "anon";
+  const ip =
+    request.headers.get("x-forwarded-for") ??
+    request.headers.get("x-real-ip") ??
+    "anon";
   const { success } = await rateLimitDistributed(`rg-fria-gap:${ip}`, 60);
-  if (!success) return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  if (!success)
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
 
   try {
     // Measure public documentation within the mapped high-risk sample. Article 27 scope requires separate facts.
@@ -24,9 +34,10 @@ export async function GET(request: NextRequest) {
         COUNT(*) FILTER (WHERE fria_known = TRUE)::int AS with_fria,
         COUNT(*) FILTER (WHERE risk_tier = 'high_risk')::int AS high_risk,
         COUNT(*) FILTER (WHERE risk_tier = 'high_risk' AND fria_known = TRUE)::int AS high_risk_with_fria
-      FROM rg_systems
+      FROM rg_systems WHERE provenance IN ('verified','expert_validated')
     `);
-    const o = (overallRows as unknown as Array<Record<string, unknown>>)[0] ?? {};
+    const o =
+      (overallRows as unknown as Array<Record<string, unknown>>)[0] ?? {};
     const highRisk = Number(o.high_risk ?? 0);
     const highRiskWithFria = Number(o.high_risk_with_fria ?? 0);
 
@@ -34,12 +45,14 @@ export async function GET(request: NextRequest) {
       SELECT annex_area,
         COUNT(*) FILTER (WHERE risk_tier = 'high_risk')::int AS high_risk,
         COUNT(*) FILTER (WHERE risk_tier = 'high_risk' AND fria_known = TRUE)::int AS with_fria
-      FROM rg_systems
+      FROM rg_systems WHERE provenance IN ('verified','expert_validated')
       GROUP BY annex_area
       HAVING COUNT(*) FILTER (WHERE risk_tier = 'high_risk') > 0
       ORDER BY high_risk DESC
     `);
-    const byArea = (byAreaRows as unknown as Array<Record<string, unknown>>).map((r) => {
+    const byArea = (
+      byAreaRows as unknown as Array<Record<string, unknown>>
+    ).map((r) => {
       const hr = Number(r.high_risk ?? 0);
       const wf = Number(r.with_fria ?? 0);
       return {
@@ -57,15 +70,22 @@ export async function GET(request: NextRequest) {
         COUNT(*) FILTER (WHERE s.risk_tier = 'high_risk')::int AS high_risk,
         COUNT(*) FILTER (WHERE s.risk_tier = 'high_risk' AND s.fria_known = TRUE)::int AS with_fria
       FROM rg_systems s
-      CROSS JOIN LATERAL jsonb_array_elements_text(s.countries) AS c(country)
+      CROSS JOIN LATERAL jsonb_array_elements_text(s.countries) AS c(country) WHERE s.provenance IN ('verified','expert_validated')
       GROUP BY c.country
       HAVING COUNT(*) FILTER (WHERE s.risk_tier = 'high_risk') > 0
       ORDER BY high_risk DESC
     `);
-    const byCountry = (byCountryRows as unknown as Array<Record<string, unknown>>).map((r) => {
+    const byCountry = (
+      byCountryRows as unknown as Array<Record<string, unknown>>
+    ).map((r) => {
       const hr = Number(r.high_risk ?? 0);
       const wf = Number(r.with_fria ?? 0);
-      return { country: String(r.country), highRisk: hr, withFria: wf, gap: hr - wf };
+      return {
+        country: String(r.country),
+        highRisk: hr,
+        withFria: wf,
+        gap: hr - wf,
+      };
     });
 
     return NextResponse.json(
@@ -78,7 +98,10 @@ export async function GET(request: NextRequest) {
           highRisk,
           withFria: highRiskWithFria,
           gap: highRisk - highRiskWithFria,
-          coverageRate: highRisk > 0 ? Math.round((highRiskWithFria / highRisk) * 100) : null,
+          coverageRate:
+            highRisk > 0
+              ? Math.round((highRiskWithFria / highRisk) * 100)
+              : null,
         },
         byArea,
         byCountry,

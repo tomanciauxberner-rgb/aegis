@@ -19,23 +19,28 @@ export function findLiteral(haystack: string, needle: string): number {
 }
 
 export function quoteContainsValue(quote: string, value: number): boolean {
-  const q = normalizeForMatch(quote).replace(/,/g, ".");
-  const asInt = String(Math.round(value));
-  const asDec = String(value);
-  const re = new RegExp(`(?<![0-9.])(${asDec.replace(".", "\\.")}|${asInt})(?![0-9])`);
-  return re.test(q);
+  if (!Number.isFinite(value)) return false;
+  const tokens =
+    normalizeForMatch(quote)
+      .replaceAll("−", "-")
+      .match(/(?<![\d.,+-])[+-]?\d+(?:[.,]\d+)?(?!\d|[.,]\d)/g) ?? [];
+  return tokens.some((t) => Number(t.replace(",", ".")) === value);
 }
 
 export type VerificationResult =
   | { ok: true; offset: number }
-  | { ok: false; reason: "quote_too_short" | "quote_not_found" | "value_not_in_quote" };
+  | {
+      ok: false;
+      reason: "quote_too_short" | "quote_not_found" | "value_not_in_quote";
+    };
 
 export function verifyAgainstSource(
   sourceText: string,
   quote: string,
   value: number | null,
 ): VerificationResult {
-  if (!quote || quote.trim().length < 20) return { ok: false, reason: "quote_too_short" };
+  if (!quote || quote.trim().length < 20)
+    return { ok: false, reason: "quote_too_short" };
   const offset = findLiteral(sourceText, quote);
   if (offset < 0) return { ok: false, reason: "quote_not_found" };
   if (value !== null && !quoteContainsValue(quote, value)) {
@@ -45,10 +50,20 @@ export function verifyAgainstSource(
 }
 
 const AUTHORITY_DOMAINS = [
-  "edpb.europa.eu", "edps.europa.eu", "europa.eu", "curia.europa.eu",
-  "fra.europa.eu", "eur-lex.europa.eu", "cnil.fr", "garanteprivacy.it",
-  "aepd.es", "autoriteitpersoonsgegevens.nl", "datatilsynet.dk",
-  "datenschutz-hamburg.de", "dataprotection.ie", "ico.org.uk",
+  "edpb.europa.eu",
+  "edps.europa.eu",
+  "europa.eu",
+  "curia.europa.eu",
+  "fra.europa.eu",
+  "eur-lex.europa.eu",
+  "cnil.fr",
+  "garanteprivacy.it",
+  "aepd.es",
+  "autoriteitpersoonsgegevens.nl",
+  "datatilsynet.dk",
+  "datenschutz-hamburg.de",
+  "dataprotection.ie",
+  "ico.org.uk",
 ];
 
 export function classifySourceTier(

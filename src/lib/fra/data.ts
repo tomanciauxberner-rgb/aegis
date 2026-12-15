@@ -1,311 +1,484 @@
-import type { DataSource, FraDataPoint } from "@/types/signals";
-
-export const FRA_SOURCES: Record<string, DataSource> = {
-  fra_being_black: {
-    id: "fra_being_black",
-    label: "Being Black in the EU (2023)",
-    url: "https://fra.europa.eu/en/publication/2023/being-black-eu",
-    year: 2023,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_eumidis2: {
-    id: "fra_eumidis2",
-    label: "EU-MIDIS II — Minorities & Discrimination Survey (2017)",
-    url: "https://fra.europa.eu/en/publication/2017/second-european-union-minorities-and-discrimination-survey-main-results",
-    year: 2017,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_muslims: {
-    id: "fra_muslims",
-    label: "Being Muslim in the EU (2024)",
-    url: "https://fra.europa.eu/en/publication/2024/being-muslim-eu",
-    year: 2024,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_lgbtiq3: {
-    id: "fra_lgbtiq3",
-    label: "EU LGBTIQ Survey III (2024)",
-    url: "https://fra.europa.eu/en/publications-and-resources/data-and-maps/2024/eu-lgbtiq-survey-iii",
-    year: 2024,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_roma2: {
-    id: "fra_roma2",
-    label: "Roma Survey II (2021)",
-    url: "https://fra.europa.eu/en/publication/2022/roma-survey-2021-main-results",
-    year: 2021,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_online_hate: {
-    id: "fra_online_hate",
-    label: "Online Content Moderation Study (2023)",
-    url: "https://fra.europa.eu/en/publication/2023/online-content-moderation",
-    year: 2023,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_roma3: {
-    id: "fra_roma3",
-    label: "Roma Survey 2024 — Rights of Roma and Travellers in 13 European Countries",
-    url: "https://fra.europa.eu/en/publications-and-resources/data-and-maps/2025/roma-survey-2024",
-    year: 2024,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_antisemitism: {
-    id: "fra_antisemitism",
-    label: "Experiences and Perceptions of Antisemitism (2024)",
-    url: "https://fra.europa.eu/en/publication/2024/antisemitism-overview-2024",
-    year: 2024,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_frr2025: {
-    id: "fra_frr2025",
-    label: "Fundamental Rights Report 2025",
-    url: "https://fra.europa.eu/en/publication/2025/fundamental-rights-report-2025-fra-opinions",
-    year: 2025,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
-  fra_gbv: {
-    id: "fra_gbv",
-    label: "EU Gender-Based Violence Survey (2024)",
-    url: "https://fra.europa.eu/en/content/eu-gender-based-violence-survey",
-    year: 2024,
-    publisher: "Eurostat / FRA / EIGE",
-  },
-  fra_disability: {
-    id: "fra_disability",
-    label: "Violence Against Persons with Disabilities in Institutions (2025)",
-    url: "https://fra.europa.eu/en/publication/2025/fundamental-rights-report-2025-fra-opinions",
-    year: 2025,
-    publisher: "European Union Agency for Fundamental Rights",
-  },
+export const edition = "2026-12-15";
+export const countries: Record<string, string> = {
+  FR: "France",
+  ES: "Spain",
+  PT: "Portugal",
+  DE: "Germany",
+  IT: "Italy",
+  PL: "Poland",
+  RO: "Romania",
+  NL: "Netherlands",
+  BE: "Belgium",
+  GR: "Greece",
+  CZ: "Czechia",
+  SE: "Sweden",
+  HU: "Hungary",
+  AT: "Austria",
+  BG: "Bulgaria",
+  SK: "Slovakia",
+  DK: "Denmark",
+  FI: "Finland",
+  IE: "Ireland",
+  HR: "Croatia",
+  LT: "Lithuania",
+  LV: "Latvia",
+  EE: "Estonia",
+  SI: "Slovenia",
+  LU: "Luxembourg",
+  CY: "Cyprus",
+  MT: "Malta",
 };
-
-/**
- * Curated FRA discrimination rates by country, group, and sector.
- * Source: FRA survey publications (see FRA_SOURCES above).
- * All values are percentages of respondents reporting discrimination
- * in the past 5 years unless otherwise noted.
- *
- * Last updated: 2024. Refresh from FRA data explorer XLS exports.
- */
-export const FRA_DATA: FraDataPoint[] = [
-  // --- AFRICAN DESCENT / EMPLOYMENT ---
-  { country: "AT", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 52, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "BE", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 44, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "DE", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 48, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "FR", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 40, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "IT", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 38, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "SE", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 36, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "FI", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 57, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "IE", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 35, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "PT", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 30, unit: "percent", year: 2023, source: "fra_being_black" },
-
-  // --- AFRICAN DESCENT / RACIAL HARASSMENT ---
-  { country: "AT", group: "african_descent", sector: "online", indicator: "experienced_racial_harassment", value: 45, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "BE", group: "african_descent", sector: "online", indicator: "experienced_racial_harassment", value: 41, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "DE", group: "african_descent", sector: "online", indicator: "experienced_racial_harassment", value: 44, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "FR", group: "african_descent", sector: "online", indicator: "experienced_racial_harassment", value: 39, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "FI", group: "african_descent", sector: "online", indicator: "experienced_racial_harassment", value: 63, unit: "percent", year: 2023, source: "fra_being_black" },
-  { country: "IT", group: "african_descent", sector: "online", indicator: "experienced_racial_harassment", value: 36, unit: "percent", year: 2023, source: "fra_being_black" },
-
-  // --- MUSLIMS / EMPLOYMENT ---
-  { country: "AT", group: "muslims", sector: "employment", indicator: "experienced_discrimination_employment", value: 35, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "BE", group: "muslims", sector: "employment", indicator: "experienced_discrimination_employment", value: 40, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "DE", group: "muslims", sector: "employment", indicator: "experienced_discrimination_employment", value: 32, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "FR", group: "muslims", sector: "employment", indicator: "experienced_discrimination_employment", value: 45, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "NL", group: "muslims", sector: "employment", indicator: "experienced_discrimination_employment", value: 38, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "SE", group: "muslims", sector: "employment", indicator: "experienced_discrimination_employment", value: 34, unit: "percent", year: 2023, source: "fra_muslims" },
-
-  // --- MUSLIMS / HOUSING ---
-  { country: "AT", group: "muslims", sector: "housing", indicator: "discrimination_housing", value: 28, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "BE", group: "muslims", sector: "housing", indicator: "discrimination_housing", value: 31, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "FR", group: "muslims", sector: "housing", indicator: "discrimination_housing", value: 33, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "NL", group: "muslims", sector: "housing", indicator: "discrimination_housing", value: 29, unit: "percent", year: 2023, source: "fra_muslims" },
-  { country: "DE", group: "muslims", sector: "housing", indicator: "discrimination_housing", value: 26, unit: "percent", year: 2023, source: "fra_muslims" },
-
-  // --- ROMA / EMPLOYMENT (Roma Survey 2024 — fieldwork June-Dec 2024) ---
-  // Job search discrimination (12 months): EU avg 36%, doubled from 16% in 2016
-  { country: "BG", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 34, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "RO", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 42, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "HU", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 38, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "CZ", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 40, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "ES", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 30, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "GR", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 35, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "FR", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 33, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "IT", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 37, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "PT", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 28, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "IE", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 39, unit: "percent", year: 2024, source: "fra_roma3" },
-
-  // --- ROMA / HOUSING (Roma Survey 2024 — 35% EU avg, down from 41% in 2016) ---
-  { country: "BG", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 38, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "RO", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 40, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "HU", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 37, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "CZ", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 32, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "ES", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 28, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "GR", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 42, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "FR", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 36, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "IT", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 39, unit: "percent", year: 2024, source: "fra_roma3" },
-
-  // --- ROMA / POVERTY (Roma Survey 2024 — 70% EU avg at-risk-of-poverty) ---
-  { country: "BG", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 82, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "RO", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 76, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "HU", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 72, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "GR", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 78, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "ES", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 65, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "IT", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 68, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "CZ", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 58, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "FR", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 55, unit: "percent", year: 2024, source: "fra_roma3" },
-
-  // --- ROMA / EDUCATION (Roma Survey 2024 — 46% school segregation) ---
-  { country: "BG", group: "roma", sector: "education", indicator: "school_segregation", value: 60, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "HU", group: "roma", sector: "education", indicator: "school_segregation", value: 61, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "RO", group: "roma", sector: "education", indicator: "school_segregation", value: 52, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "GR", group: "roma", sector: "education", indicator: "school_segregation", value: 55, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "CZ", group: "roma", sector: "education", indicator: "school_segregation", value: 48, unit: "percent", year: 2024, source: "fra_roma3" },
-  { country: "ES", group: "roma", sector: "education", indicator: "school_segregation", value: 28, unit: "percent", year: 2024, source: "fra_roma3", note: "Significant improvement from 45% in 2019/2021" },
-  { country: "IT", group: "roma", sector: "education", indicator: "school_segregation", value: 44, unit: "percent", year: 2024, source: "fra_roma3" },
-
-  // --- ANTISEMITISM (FRA Jewish Experiences Survey 2024 — 13 MS, 8000+ respondents) ---
-  { country: "DE", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 80, unit: "percent", year: 2024, source: "fra_antisemitism", note: "80% perceived discrimination in at least one life domain" },
-  { country: "FR", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 85, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "BE", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 79, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "NL", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 73, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "AT", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 78, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "HU", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 82, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "SE", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 75, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "IT", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 71, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "ES", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 68, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "PL", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 77, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  { country: "DK", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 70, unit: "percent", year: 2024, source: "fra_antisemitism" },
-
-  // --- LGBTIQ / EMPLOYMENT ---
-  { country: "PL", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 31, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "HU", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 28, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "LT", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 29, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "RO", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 27, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "DE", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 17, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "FR", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 19, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "SE", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 14, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "NL", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 15, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-  { country: "BE", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 18, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-
-  // --- ONLINE HATE ---
-  { country: "EU", group: "african_descent", sector: "online", indicator: "hateful_posts_passing_moderation", value: 50, unit: "percent", year: 2023, source: "fra_online_hate", note: "FRA study: >50% of assessed posts still considered hateful after platform moderation" },
-
-  // --- EU AVERAGES (from FRA survey aggregate reports) ---
-  // Being Black in the EU 2023: 45% EU-wide racial discrimination in past 5 years
-  { country: "EU", group: "african_descent", sector: "employment", indicator: "experienced_discrimination_employment", value: 45, unit: "percent", year: 2023, source: "fra_being_black" },
-  // Being Black in the EU 2023: 30% EU-wide racist harassment
-  { country: "EU", group: "african_descent", sector: "online", indicator: "experienced_racial_harassment", value: 30, unit: "percent", year: 2023, source: "fra_being_black" },
-  // Being Muslim in the EU 2023: ~36% EU-wide employment discrimination
-  { country: "EU", group: "muslims", sector: "employment", indicator: "experienced_discrimination_employment", value: 36, unit: "percent", year: 2023, source: "fra_muslims" },
-  // Being Muslim in the EU 2023: ~28% EU-wide housing discrimination
-  { country: "EU", group: "muslims", sector: "housing", indicator: "discrimination_housing", value: 28, unit: "percent", year: 2023, source: "fra_muslims" },
-  // Roma Survey 2024: 36% EU-wide job search discrimination (doubled from 16% in 2016)
-  { country: "EU", group: "roma", sector: "employment", indicator: "experienced_discrimination_employment", value: 36, unit: "percent", year: 2024, source: "fra_roma3" },
-  // Roma Survey 2024: 35% EU-wide housing discrimination
-  { country: "EU", group: "roma", sector: "housing", indicator: "discrimination_housing", value: 35, unit: "percent", year: 2024, source: "fra_roma3" },
-  // Roma Survey 2024: 70% EU-wide poverty rate
-  { country: "EU", group: "roma", sector: "essential_services", indicator: "poverty_risk", value: 70, unit: "percent", year: 2024, source: "fra_roma3" },
-  // Roma Survey 2024: 46% EU-wide school segregation
-  { country: "EU", group: "roma", sector: "education", indicator: "school_segregation", value: 46, unit: "percent", year: 2024, source: "fra_roma3" },
-  // Antisemitism Survey 2024: ~96% encountered antisemitic attitudes or incidents
-  { country: "EU", group: "jews", sector: "online", indicator: "experienced_antisemitic_incident", value: 76, unit: "percent", year: 2024, source: "fra_antisemitism" },
-  // LGBTIQ Survey III 2024: ~21% EU-wide employment discrimination
-  { country: "EU", group: "lgbtiq", sector: "employment", indicator: "experienced_discrimination_employment", value: 21, unit: "percent", year: 2024, source: "fra_lgbtiq3" },
-
-  // ═══ GENDER-BASED VIOLENCE (EU-GBV Survey 2024 — 114,023 women, 27 MS) ═══
-  // Physical or sexual violence since age 15 — EU avg 31%
-  { country: "FI", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 57, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "SE", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 53, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "DK", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 48, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "FR", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 33, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "NL", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 39, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "DE", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 35, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "BE", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 36, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "AT", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 30, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "ES", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 22, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "IT", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 24, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "PL", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 19, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "HU", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 21, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "RO", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 17, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "BG", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 12, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "GR", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 25, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "CZ", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 32, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "IE", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 30, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "PT", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 18, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "HR", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 20, unit: "percent", year: 2024, source: "fra_gbv" },
-  // Sexual harassment at work — EU avg 33%
-  { country: "SE", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 52, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "FI", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 48, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "DK", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 45, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "NL", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 40, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "FR", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 35, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "DE", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 33, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "IT", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 22, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "ES", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 24, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "PL", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 18, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "BG", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 12, unit: "percent", year: 2024, source: "fra_gbv" },
-  // EU averages for GBV
-  { country: "EU", group: "women", sector: "gender_violence", indicator: "physical_sexual_violence_lifetime", value: 31, unit: "percent", year: 2024, source: "fra_gbv" },
-  { country: "EU", group: "women", sector: "employment", indicator: "sexual_harassment_work", value: 33, unit: "percent", year: 2024, source: "fra_gbv" },
-
-  // ═══ DISABILITY RIGHTS (FRA 2025 — Violence in institutions) ═══
-  { country: "DE", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 34, unit: "percent", year: 2025, source: "fra_disability", note: "Persons with disabilities reporting violence or neglect in care institutions" },
-  { country: "FR", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 31, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "BE", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 29, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "NL", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 27, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "AT", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 32, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "CZ", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 38, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "BG", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 45, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "RO", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 42, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "GR", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 36, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "HU", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 40, unit: "percent", year: 2025, source: "fra_disability" },
-  { country: "EU", group: "disabilities", sector: "healthcare", indicator: "violence_in_institutions", value: 33, unit: "percent", year: 2025, source: "fra_disability" },
-
-  // ═══ TREND DATA — Roma discrimination over time ═══
-  // 2016 baseline (EU-MIDIS II)
-  { country: "EU", group: "roma", sector: "employment", indicator: "discrimination_ethnic_12m", value: 26, unit: "percent", year: 2016, source: "fra_eumidis2", note: "Roma ethnic discrimination 12 months — baseline 2016" },
-  { country: "EU", group: "roma", sector: "employment", indicator: "discrimination_job_search_12m", value: 16, unit: "percent", year: 2016, source: "fra_eumidis2", note: "Roma job search discrimination — baseline 2016" },
-  // 2021 midpoint (Roma Survey II)
-  { country: "EU", group: "roma", sector: "employment", indicator: "discrimination_ethnic_12m", value: 27, unit: "percent", year: 2021, source: "fra_roma2", note: "Roma ethnic discrimination 12 months — 2021" },
-  { country: "EU", group: "roma", sector: "employment", indicator: "discrimination_job_search_12m", value: 33, unit: "percent", year: 2021, source: "fra_roma2", note: "Roma job search discrimination — doubled since 2016" },
-  // 2024 latest (Roma Survey 2024)
-  { country: "EU", group: "roma", sector: "employment", indicator: "discrimination_ethnic_12m", value: 31, unit: "percent", year: 2024, source: "fra_roma3", note: "Roma ethnic discrimination 12 months — 2024, up from 26% in 2016" },
-  { country: "EU", group: "roma", sector: "employment", indicator: "discrimination_job_search_12m", value: 36, unit: "percent", year: 2024, source: "fra_roma3", note: "Roma job search discrimination — more than doubled since 2016 (16%)" },
-  // Roma housing trend
-  { country: "EU", group: "roma", sector: "housing", indicator: "discrimination_housing_trend", value: 41, unit: "percent", year: 2016, source: "fra_eumidis2" },
-  { country: "EU", group: "roma", sector: "housing", indicator: "discrimination_housing_trend", value: 35, unit: "percent", year: 2024, source: "fra_roma3", note: "Housing discrimination — improved from 41% in 2016" },
-  // Roma poverty trend
-  { country: "EU", group: "roma", sector: "essential_services", indicator: "poverty_risk_trend", value: 80, unit: "percent", year: 2016, source: "fra_eumidis2" },
-  { country: "EU", group: "roma", sector: "essential_services", indicator: "poverty_risk_trend", value: 70, unit: "percent", year: 2024, source: "fra_roma3", note: "Poverty rate — improved from 80% in 2016 but still 8x EU average" },
+const groups: Record<string, string> = {
+  roma: "Roma and Travellers",
+  women: "Women",
+  lgbtiq: "LGBTIQ respondents",
+  african_descent: "People of African descent",
+  muslims: "Muslim respondents",
+  jews: "Jewish respondents",
+};
+type Series = {
+  code: string;
+  group: string;
+  sector: string;
+  name: string;
+  study: string;
+  year: number;
+  publication: number;
+  locator: string;
+  url: string;
+  values: Record<string, number>;
+  note: string;
+  sheets?: Record<string, string>;
+};
+export const series: Series[] = [
+  {
+    code: "roma_job_search_12m",
+    group: "roma",
+    sector: "employment",
+    name: "Discrimination when looking for work · 12 months",
+    study: "FRA · Roma Survey",
+    year: 2024,
+    publication: 2025,
+    locator: "Figure 20 · PDF 52",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/fra-2025-roma-survey-2024_en.pdf#page=52",
+    values: {
+      EU: 36,
+      BG: 26,
+      RO: 27,
+      HU: 34,
+      CZ: 47,
+      ES: 30,
+      GR: 61,
+      IT: 66,
+      PT: 70,
+    },
+    note: "Weighted estimates. Only respondents exposed to this situation. Country entries here cover Roma. The published EU result covers the survey populations in participating EU countries, including Traveller groups. See figure notes for sample restrictions. Greece is EL in the report.",
+  },
+  {
+    code: "roma_housing_5y",
+    group: "roma",
+    sector: "housing",
+    name: "Discrimination when looking for housing · 5 years",
+    study: "FRA · Roma Survey",
+    year: 2024,
+    publication: 2025,
+    locator: "Figure 28 · PDF 63",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/fra-2025-roma-survey-2024_en.pdf#page=63",
+    values: {
+      EU: 35,
+      BG: 27,
+      RO: 23,
+      HU: 29,
+      CZ: 45,
+      ES: 30,
+      GR: 28,
+      IT: 70,
+    },
+    note: "Weighted estimates. Only respondents exposed to this situation. Country entries here cover Roma. The published EU result covers the survey populations in participating EU countries, including Traveller groups. See figure notes for sample restrictions. Greece is EL in the report.",
+  },
+  {
+    code: "roma_school",
+    group: "roma",
+    sector: "education",
+    name: "Children aged 6–15 in education whose schoolmates are all or mostly Roma, as reported by respondents",
+    study: "FRA · Roma Survey",
+    year: 2024,
+    publication: 2025,
+    locator: "Figure 15 · PDF 45",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/fra-2025-roma-survey-2024_en.pdf#page=45",
+    values: {
+      EU: 46,
+      BG: 70,
+      HU: 62,
+      RO: 43,
+      GR: 57,
+      CZ: 58,
+      ES: 28,
+      IT: 6,
+    },
+    note: "Weighted estimates. Country entries here cover Roma. The published EU result covers the survey populations in participating EU countries, including Traveller groups. See figure notes for sample restrictions. Greece is EL in the report.",
+  },
+  {
+    code: "roma_poverty",
+    group: "roma",
+    sector: "essential_services",
+    name: "Household members at risk of poverty · national threshold",
+    study: "FRA · Roma Survey",
+    year: 2024,
+    publication: 2025,
+    locator: "Figure 4 · PDF 32",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/fra-2025-roma-survey-2024_en.pdf#page=32",
+    values: {
+      EU: 70,
+      BG: 53,
+      RO: 68,
+      HU: 49,
+      GR: 88,
+      ES: 94,
+      IT: 89,
+      CZ: 52,
+    },
+    note: "Weighted estimates. Country entries here cover Roma. The published EU result covers the survey populations in participating EU countries, including Traveller groups. See figure notes for sample restrictions. Greece is EL in the report.",
+  },
+  {
+    code: "gbv_total",
+    group: "women",
+    sector: "violence",
+    name: "Physical violence or threats and/or sexual violence by any perpetrator · lifetime",
+    study: "Eurostat · FRA · EIGE · EU-GBV",
+    year: 2021,
+    publication: 2024,
+    locator: "Table 1 · Total · PDF 17",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/eu-gender_based_violence_survey_key_results.pdf#page=17",
+    values: {
+      BE: 29.1,
+      BG: 11.9,
+      CZ: 19.7,
+      DK: 47.5,
+      DE: 25.6,
+      EE: 33.1,
+      IE: 40.7,
+      GR: 36.5,
+      ES: 28.2,
+      FR: 34.5,
+      HR: 25.3,
+      IT: 31.7,
+      CY: 36.1,
+      LV: 25.1,
+      LT: 25.2,
+      LU: 45.4,
+      HU: 49.1,
+      MT: 24.4,
+      NL: 41.2,
+      AT: 35.7,
+      PL: 16.7,
+      PT: 19.7,
+      RO: 42.2,
+      SI: 22.5,
+      SK: 37.9,
+      FI: 57.1,
+      SE: 52.5,
+      EU: 30.7,
+    },
+    note: "2021 denotes the survey wave. The Italian national survey used a different methodology. EU figure covers the EU-27. Greece is EL in the report.",
+  },
+  {
+    code: "gbv_work_lifetime",
+    group: "women",
+    sector: "employment",
+    name: "Sexual harassment at work · lifetime",
+    study: "Eurostat · FRA · EIGE · EU-GBV",
+    year: 2021,
+    publication: 2024,
+    locator: "Table 5 · Lifetime · PDF 39",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/eu-gender_based_violence_survey_key_results.pdf#page=39",
+    values: {
+      BE: 32.9,
+      BG: 12.2,
+      CZ: 30.5,
+      DK: 46.4,
+      DE: 32.1,
+      EE: 33.3,
+      IE: 44,
+      GR: 42.6,
+      ES: 28.2,
+      FR: 41.1,
+      HR: 36.4,
+      IT: 14.8,
+      CY: 39.9,
+      LV: 11,
+      LT: 19.1,
+      LU: 52.9,
+      HU: 40.1,
+      MT: 27.1,
+      NL: 40.9,
+      AT: 26.6,
+      PL: 13,
+      PT: 12.3,
+      RO: 32.5,
+      SI: 31.7,
+      SK: 53,
+      FI: 53.7,
+      SE: 55.4,
+      EU: 30.8,
+    },
+    note: "2021 denotes the survey wave. The Italian national survey used a different methodology. EU figure covers the EU-27. Greece is EL in the report.",
+  },
+  {
+    code: "gbv_work_12m",
+    group: "women",
+    sector: "employment",
+    name: "Sexual harassment at work · past 12 months",
+    study: "Eurostat · FRA · EIGE · EU-GBV",
+    year: 2021,
+    publication: 2024,
+    locator: "Table 5 · Past 12 months · PDF 39",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/eu-gender_based_violence_survey_key_results.pdf#page=39",
+    values: {
+      BE: 5.8,
+      BG: 3.2,
+      CZ: 4.4,
+      DK: 6.3,
+      DE: 3.3,
+      EE: 3.6,
+      IE: 6.7,
+      GR: 6.7,
+      ES: 4.4,
+      FR: 4.4,
+      HR: 6.4,
+      IT: 2.3,
+      CY: 7.4,
+      LV: 1.6,
+      LT: 2.5,
+      LU: 9.7,
+      HU: 5.8,
+      MT: 4.6,
+      NL: 6.6,
+      AT: 2.9,
+      PL: 2,
+      PT: 2.2,
+      RO: 6.2,
+      SI: 6.8,
+      SK: 9.4,
+      FI: 5.4,
+      SE: 11.1,
+      EU: 4.3,
+    },
+    note: "2021 denotes the survey wave. The Italian national survey used a different methodology. EU figure covers the EU-27. Greece is EL in the report.",
+  },
+  {
+    code: "lgbtiq_work_12m",
+    group: "lgbtiq",
+    sector: "employment",
+    name: "Discrimination at work or when looking for work · past 12 months",
+    study: "FRA · LGBTIQ Survey III",
+    year: 2023,
+    publication: 2024,
+    locator: "Country sheet",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/lgbtiq_survey-2024-country_sheet-",
+    values: {
+      PL: 24,
+      HU: 23,
+      LT: 20,
+      RO: 25,
+      DE: 19,
+      FR: 18,
+      SE: 10,
+      NL: 13,
+      BE: 15,
+      EU: 19,
+    },
+    note: "Combined employment question. The Belgian sheet also provides the EU figure. Online survey of LGBTIQ respondents.",
+    sheets: {
+      PL: "poland.pdf#page=2",
+      HU: "hungary.pdf#page=2",
+      LT: "lithuania.pdf#page=2",
+      RO: "romania.pdf#page=1",
+      DE: "germany.pdf#page=1",
+      FR: "france.pdf#page=1",
+      SE: "sweden.pdf#page=2",
+      NL: "netherlands.pdf#page=2",
+      BE: "belgium.pdf#page=2",
+      EU: "belgium.pdf#page=2",
+    },
+  },
+  {
+    code: "black_harassment",
+    group: "african_descent",
+    sector: "harassment",
+    name: "Racist harassment · 5 years",
+    study: "FRA · Being Black in the EU",
+    year: 2022,
+    publication: 2023,
+    locator: "Q&A · 4",
+    url: "https://fra.europa.eu/en/publication/2023/being-black-eu",
+    values: {
+      DE: 54,
+      FI: 52,
+      EU: 30,
+    },
+    note: "Selected populations in participating countries. The aggregate refers to the survey coverage.",
+  },
+  {
+    code: "black_job_search",
+    group: "african_descent",
+    sector: "employment",
+    name: "Racial discrimination when looking for work · 5 years",
+    study: "FRA · Being Black in the EU",
+    year: 2022,
+    publication: 2023,
+    locator: "Q&A · employment",
+    url: "https://fra.europa.eu/en/publication/2023/being-black-eu",
+    values: {
+      AT: 59,
+      DE: 56,
+      FI: 53,
+      EU: 34,
+    },
+    note: "Selected populations in participating countries. The aggregate refers to the survey coverage.",
+  },
+  {
+    code: "muslim_housing",
+    group: "muslims",
+    sector: "housing",
+    name: "Racial discrimination when looking for housing · 5 years",
+    study: "FRA · Being Muslim in the EU",
+    year: 2022,
+    publication: 2024,
+    locator: "Q&A · PDF 8",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/fra-2024-being-muslim-in-the-eu-findings-q-and-a_en.pdf#page=8",
+    values: {
+      DE: 54,
+      AT: 50,
+      BE: 43,
+      FI: 43,
+      EU: 35,
+    },
+    note: "Selected populations in participating countries. The aggregate refers to the survey coverage.",
+  },
+  {
+    code: "muslim_job_search",
+    group: "muslims",
+    sector: "employment",
+    name: "Racial discrimination when looking for work · 5 years",
+    study: "FRA · Being Muslim in the EU",
+    year: 2022,
+    publication: 2024,
+    locator: "Q&A · PDF 6",
+    url: "https://fra.europa.eu/sites/default/files/fra_uploads/fra-2024-being-muslim-in-the-eu-findings-q-and-a_en.pdf#page=6",
+    values: {
+      AT: 61,
+      DE: 55,
+      DK: 55,
+      NL: 52,
+      EU: 39,
+    },
+    note: "Selected populations in participating countries. The aggregate refers to the survey coverage.",
+  },
+  {
+    code: "antisemitism_all",
+    group: "jews",
+    sector: "harassment",
+    name: "Encountered antisemitism · past 12 months",
+    study: "FRA · Jewish people’s experiences and perceptions of antisemitism",
+    year: 2023,
+    publication: 2024,
+    locator: "Key findings",
+    url: "https://fra.europa.eu/en/publication/2024/experiences-and-perceptions-antisemitism-third-survey",
+    values: {
+      EU: 96,
+    },
+    note: "Respondents in 13 EU countries. Encountering antisemitism includes exposure beyond personally targeted incidents. No national breakdown in this release.",
+  },
+  {
+    code: "antisemitism_online",
+    group: "jews",
+    sector: "harassment",
+    name: "Encountered antisemitism online · past 12 months",
+    study: "FRA · Jewish people’s experiences and perceptions of antisemitism",
+    year: 2023,
+    publication: 2024,
+    locator: "Key findings",
+    url: "https://fra.europa.eu/en/publication/2024/experiences-and-perceptions-antisemitism-third-survey",
+    values: {
+      EU: 90,
+    },
+    note: "Respondents in 13 EU countries. Encountering antisemitism includes exposure beyond personally targeted incidents. No national breakdown in this release.",
+  },
 ];
-
-/**
- * Returns all data points matching the given filters.
- * Any filter left undefined matches all values.
- */
-export function getFraData(filters: {
-  country?: string;
-  group?: string;
-  sector?: string;
-}): FraDataPoint[] {
-  return FRA_DATA.filter((d) => {
-    if (filters.country && d.country !== filters.country && d.country !== "EU") return false;
-    if (filters.group && d.group !== filters.group) return false;
-    if (filters.sector && d.sector !== filters.sector) return false;
-    return true;
-  });
-}
-
-/**
- * Returns available groups for a given country.
- */
-export function getAvailableGroups(countryCode: string): string[] {
-  const groups = new Set(
-    FRA_DATA
-      .filter((d) => d.country === countryCode || d.country === "EU")
-      .map((d) => d.group)
+export const observations = series.flatMap((s) =>
+  Object.entries(s.values).map(([cc, value]) => ({
+    country: {
+      code: cc,
+      name: cc === "EU" ? "Published aggregate" : countries[cc],
+    },
+    indicator: { code: s.code, name: s.name, topic: s.sector, unit: "%" },
+    population: {
+      code: s.group,
+      name: s.group === "roma" && cc !== "EU" ? "Roma" : groups[s.group],
+    },
+    year: s.year,
+    value,
+    sampleSize: null,
+    publication: s.publication,
+    edition,
+    survey: {
+      code: s.code,
+      name: s.study,
+      url: s.url + (s.sheets?.[cc] ?? ""),
+      locator:
+        s.locator + (s.sheets ? " · PDF " + s.sheets[cc].split("=")[1] : ""),
+    },
+    note: s.note,
+  })),
+);
+export function selectRows(p: URLSearchParams) {
+  const country = p.get("country")?.toUpperCase(),
+    group = p.get("population") || p.get("group"),
+    sector = p.get("topic") || p.get("sector"),
+    code = p.get("indicator"),
+    year = p.get("year");
+  return observations.filter(
+    (r) =>
+      (!country || country === r.country.code) &&
+      (!group || group === r.population.code) &&
+      (!sector || sector === r.indicator.topic) &&
+      (!code || code === r.indicator.code) &&
+      (!year || year === String(r.year)),
   );
-  return Array.from(groups);
+}
+export function csv(rows: typeof observations) {
+  const lines = [
+    [
+      "Area",
+      "Population",
+      "Indicator",
+      "Percent",
+      "Survey year or wave",
+      "Publication",
+      "Study",
+      "Locator",
+      "URL",
+      "Notes",
+      "Edition",
+    ],
+    ...rows.map((r) => [
+      r.country.code,
+      r.population.name,
+      r.indicator.name,
+      r.value,
+      r.year,
+      r.publication,
+      r.survey.name,
+      r.survey.locator,
+      r.survey.url,
+      r.note,
+      r.edition,
+    ]),
+  ];
+  return lines
+    .map((line) =>
+      line.map((x) => '"' + String(x).replaceAll('"', '""') + '"').join(","),
+    )
+    .join("\r\n");
 }

@@ -18,12 +18,20 @@ const AREA_TO_SECTORS: Record<string, string[]> = {
   healthcare: ["essential_services"],
 };
 
-const RELEVANCE_RANK: Record<string, number> = { binding: 0, persuasive: 1, illustrative: 2 };
+const RELEVANCE_RANK: Record<string, number> = {
+  binding: 0,
+  persuasive: 1,
+  illustrative: 2,
+};
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? "anon";
+  const ip =
+    request.headers.get("x-forwarded-for") ??
+    request.headers.get("x-real-ip") ??
+    "anon";
   const { success } = await rateLimitDistributed(`rg-precedents:${ip}`, 60);
-  if (!success) return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  if (!success)
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
 
   const { searchParams } = new URL(request.url);
   const systemId = searchParams.get("system");
@@ -32,42 +40,49 @@ export async function GET(request: NextRequest) {
     // Resolve target systems: one if ?system=, else all high-risk/prohibited.
     const sysRows = await db.execute(
       systemId
-        ? sql`SELECT id, name, annex_area, risk_tier FROM rg_systems WHERE id = ${systemId} LIMIT 1`
-        : sql`SELECT id, name, annex_area, risk_tier FROM rg_systems WHERE risk_tier IN ('high_risk','prohibited') ORDER BY annex_area`
+        ? sql`SELECT id, name, annex_area, risk_tier FROM rg_systems WHERE provenance IN ('verified','expert_validated') AND id = ${systemId} LIMIT 1`
+        : sql`SELECT id, name, annex_area, risk_tier FROM rg_systems WHERE provenance IN ('verified','expert_validated') AND risk_tier IN ('high_risk','prohibited') ORDER BY annex_area`,
     );
     const systems = sysRows as unknown as Array<Record<string, unknown>>;
     if (systems.length === 0) {
-      return NextResponse.json({ systems: [], generated_at: new Date().toISOString() });
+      return NextResponse.json({
+        systems: [],
+        generated_at: new Date().toISOString(),
+      });
     }
 
     // Pull active jurisprudence once.
     const caseRows = await db.execute(sql`
       SELECT id, court, name, citation, year, country, holding, relevance, sectors, ai_act_articles, rights_categories, url
       FROM jurisprudence_cases
-      WHERE is_active = TRUE
+      WHERE is_active = TRUE AND url ~ '^https?://'
     `);
-    const cases = (caseRows as unknown as Array<Record<string, unknown>>).map((c) => ({
-      id: String(c.id),
-      court: String(c.court),
-      name: String(c.name),
-      citation: String(c.citation),
-      year: Number(c.year),
-      country: c.country ? String(c.country) : null,
-      holding: String(c.holding),
-      relevance: String(c.relevance),
-      sectors: (c.sectors as string[]) ?? [],
-      aiActArticles: (c.ai_act_articles as string[]) ?? [],
-      rightsCategories: (c.rights_categories as string[]) ?? [],
-      url: c.url ? String(c.url) : null,
-    }));
+    const cases = (caseRows as unknown as Array<Record<string, unknown>>).map(
+      (c) => ({
+        id: String(c.id),
+        court: String(c.court),
+        name: String(c.name),
+        citation: String(c.citation),
+        year: Number(c.year),
+        country: c.country ? String(c.country) : null,
+        holding: String(c.holding),
+        relevance: String(c.relevance),
+        sectors: (c.sectors as string[]) ?? [],
+        aiActArticles: (c.ai_act_articles as string[]) ?? [],
+        rightsCategories: (c.rights_categories as string[]) ?? [],
+        url: c.url ? String(c.url) : null,
+      }),
+    );
 
     const result = systems.map((s) => {
       const area = String(s.annex_area);
       const targetSectors = AREA_TO_SECTORS[area] ?? [];
       const matched = cases
         .filter((c) => c.sectors.some((sec) => targetSectors.includes(sec)))
-        .sort((a, b) =>
-          (RELEVANCE_RANK[a.relevance] ?? 9) - (RELEVANCE_RANK[b.relevance] ?? 9) || b.year - a.year
+        .sort(
+          (a, b) =>
+            (RELEVANCE_RANK[a.relevance] ?? 9) -
+              (RELEVANCE_RANK[b.relevance] ?? 9) || b.year - a.year,
         );
       return {
         systemId: String(s.id),
@@ -75,15 +90,24 @@ export async function GET(request: NextRequest) {
         area,
         riskTier: String(s.risk_tier),
         precedentCount: matched.length,
-        precedents: matched.slice(0, 8),
+        precedents: matched.map((c) => ({
+          ...c,
+          matchedSectors: c.sectors.filter((sec) =>
+            targetSectors.includes(sec),
+          ),
+        })),
       };
     });
 
     // If a single system was requested, return it directly.
     if (systemId) {
       return NextResponse.json(
-        { ...result[0], note: "Precedents are matched by shared regulatory sector, not by a direct link between this system and these rulings.", generated_at: new Date().toISOString() },
-        { headers: { "Cache-Control": "public, max-age=300, s-maxage=300" } }
+        {
+          ...result[0],
+          note: "Precedents are matched by shared regulatory sector, not by a direct link between this system and these rulings.",
+          generated_at: new Date().toISOString(),
+        },
+        { headers: { "Cache-Control": "public, max-age=300, s-maxage=300" } },
       );
     }
 
@@ -93,7 +117,7 @@ export async function GET(request: NextRequest) {
         note: "Precedents are matched by shared regulatory sector. They are relevant context, not a claim that a ruling concerned this specific system.",
         generated_at: new Date().toISOString(),
       },
-      { headers: { "Cache-Control": "public, max-age=300, s-maxage=300" } }
+      { headers: { "Cache-Control": "public, max-age=300, s-maxage=300" } },
     );
   } catch (e) {
     console.error("[rg/precedents]", e);

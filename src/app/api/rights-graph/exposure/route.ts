@@ -6,15 +6,25 @@ import { rateLimitDistributed } from "@/lib/rate-limit";
 export const dynamic = "force-dynamic";
 
 const AREA_LABEL: Record<string, string> = {
-  biometrics: "Biometrics", critical_infra: "Critical infrastructure", education: "Education",
-  employment: "Employment", essential: "Essential services", law_enforcement: "Law enforcement",
-  migration: "Migration & asylum", justice: "Justice & democracy", none: "Outside Annex III",
+  biometrics: "Biometrics",
+  critical_infra: "Critical infrastructure",
+  education: "Education",
+  employment: "Employment",
+  essential: "Essential services",
+  law_enforcement: "Law enforcement",
+  migration: "Migration & asylum",
+  justice: "Justice & democracy",
+  none: "Outside Annex III",
 };
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? "anon";
+  const ip =
+    request.headers.get("x-forwarded-for") ??
+    request.headers.get("x-real-ip") ??
+    "anon";
   const { success } = await rateLimitDistributed(`rg-exposure:${ip}`, 60);
-  if (!success) return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  if (!success)
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
 
   try {
     // High-risk systems with NO known FRIA — the core of the expert question.
@@ -26,7 +36,7 @@ export async function GET(request: NextRequest) {
              s.provenance::text AS provenance
       FROM rg_systems s
       LEFT JOIN rg_providers p ON p.id = s.provider_id
-      WHERE s.risk_tier = 'high_risk' AND s.fria_known = FALSE
+      WHERE s.provenance IN ('verified','expert_validated') AND s.risk_tier = 'high_risk' AND s.fria_known IS NOT TRUE
       ORDER BY
         CASE s.provenance WHEN 'expert_validated' THEN 0 WHEN 'verified' THEN 1 ELSE 2 END,
         s.annex_area
@@ -49,37 +59,42 @@ export async function GET(request: NextRequest) {
       HAVING COUNT(DISTINCT p.authority_code) >= 2
       ORDER BY authorities DESC
     `);
-    const divergences = (divRows as unknown as Array<Record<string, unknown>>).map((r) => ({
+    const comparisons = (
+      divRows as unknown as Array<Record<string, unknown>>
+    ).map((r) => ({
       topic: String(r.topic),
       authorities: Number(r.authorities ?? 0),
       anchored: Number(r.anchored ?? 0),
       positions: Number(r.positions ?? 0),
     }));
 
-    const systems = (sysRows as unknown as Array<Record<string, unknown>>).map((r) => ({
-      id: String(r.id),
-      name: String(r.name),
-      area: String(r.annex_area),
-      areaLabel: AREA_LABEL[String(r.annex_area)] ?? String(r.annex_area),
-      riskTier: String(r.risk_tier),
-      countries: (r.countries as string[]) ?? [],
-      provider: r.provider ? String(r.provider) : null,
-      affectsChildren: !!r.affects_children,
-      affectsMigrants: !!r.affects_migrants,
-      sources: Number(r.sources ?? 0),
-      provenance: r.provenance ? String(r.provenance) : null,
-    }));
+    const systems = (sysRows as unknown as Array<Record<string, unknown>>).map(
+      (r) => ({
+        id: String(r.id),
+        name: String(r.name),
+        area: String(r.annex_area),
+        areaLabel: AREA_LABEL[String(r.annex_area)] ?? String(r.annex_area),
+        riskTier: String(r.risk_tier),
+        countries: (r.countries as string[]) ?? [],
+        provider: r.provider ? String(r.provider) : null,
+        affectsChildren: !!r.affects_children,
+        affectsMigrants: !!r.affects_migrants,
+        sources: Number(r.sources ?? 0),
+        provenance: r.provenance ? String(r.provenance) : null,
+      }),
+    );
 
     return NextResponse.json(
       {
-        question: "High-risk AI systems with no publicly identifiable Fundamental Rights Impact Assessment — set against the regulatory questions where authorities themselves diverge.",
+        question:
+          "Which high-risk entries have no FRIA recorded in AEGIS? Which topics have multiple authorities?",
         systems,
-        divergences,
+        comparisons,
         summary: {
           systemsNoFria: systems.length,
           affectingChildren: systems.filter((s) => s.affectsChildren).length,
           affectingMigrants: systems.filter((s) => s.affectsMigrants).length,
-          divergingTopics: divergences.length,
+          comparableTopics: comparisons.length,
         },
         generated_at: new Date().toISOString(),
       },

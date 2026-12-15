@@ -37,6 +37,7 @@ export interface FriaWizardState {
     operationalFrequency: string;
     duration: string;
     humanOversightMeasures: string;
+    complaints?: string;
   };
   affectedGroups: {
     populationCode: string;

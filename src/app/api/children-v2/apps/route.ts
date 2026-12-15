@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, sql, SQL, gte, lte } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { childrenApps, childrenAppRankings, childrenGdprAge } from "@/db/schema/children";
+import { childrenApps, childrenAppRankings } from "@/db/schema/children";
 import { rateLimitDistributed } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +16,23 @@ const QuerySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? "anon";
+  const ip =
+    request.headers.get("x-forwarded-for") ??
+    request.headers.get("x-real-ip") ??
+    "anon";
   const { success } = await rateLimitDistributed(`children-apps:${ip}`, 60);
   if (!success) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 
-  const parsed = QuerySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
+  const parsed = QuerySchema.safeParse(
+    Object.fromEntries(request.nextUrl.searchParams),
+  );
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid query", details: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid query", details: parsed.error.flatten() },
+      { status: 400 },
+    );
   }
 
   const { country, category, vlop_only, min_age_below, limit } = parsed.data;
@@ -38,13 +46,22 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ items: [], total: 0, observed_at: null });
     }
 
-    const sinceCutoff = new Date(new Date(latestObserved).getTime() - 24 * 3600 * 1000).toISOString();
+    const sinceCutoff = new Date(
+      new Date(latestObserved).getTime() - 24 * 3600 * 1000,
+    ).toISOString();
 
-    const conditions: SQL[] = [gte(childrenAppRankings.observedAt, new Date(sinceCutoff))];
-    if (country)  conditions.push(eq(childrenAppRankings.countryCode, country.toUpperCase()));
-    if (category) conditions.push(eq(childrenAppRankings.chartCategory, category));
+    const conditions: SQL[] = [
+      gte(childrenAppRankings.observedAt, new Date(sinceCutoff)),
+    ];
+    if (country)
+      conditions.push(
+        eq(childrenAppRankings.countryCode, country.toUpperCase()),
+      );
+    if (category)
+      conditions.push(eq(childrenAppRankings.chartCategory, category));
     if (vlop_only === "true") conditions.push(eq(childrenApps.isVlop, true));
-    if (min_age_below !== undefined) conditions.push(lte(childrenApps.declaredMinAge, min_age_below));
+    if (min_age_below !== undefined)
+      conditions.push(lte(childrenApps.declaredMinAge, min_age_below));
 
     const rows = await db
       .select({
@@ -66,36 +83,32 @@ export async function GET(request: NextRequest) {
       .from(childrenAppRankings)
       .innerJoin(childrenApps, eq(childrenAppRankings.appId, childrenApps.id))
       .where(and(...conditions))
-      .orderBy(childrenAppRankings.countryCode, childrenAppRankings.chartCategory, childrenAppRankings.rank)
+      .orderBy(
+        childrenAppRankings.countryCode,
+        childrenAppRankings.chartCategory,
+        childrenAppRankings.rank,
+      )
       .limit(limit);
 
-    const gdprAges = await db.select().from(childrenGdprAge);
-    const ageMap = new Map<string, number>();
-    for (const r of gdprAges) ageMap.set(r.countryCode, r.ageConsent);
-
-    const itemsWithGap = rows.map((r) => {
-      const legalAge = ageMap.get(r.countryCode);
-      const declared = r.declaredMinAge;
-      let compliance_gap: "ok" | "borderline" | "violation" | "unknown" = "unknown";
-      if (legalAge !== undefined && declared !== null) {
-        if (declared >= legalAge) compliance_gap = "ok";
-        else if (declared >= legalAge - 2) compliance_gap = "borderline";
-        else compliance_gap = "violation";
-      }
-      return {
-        ...r,
-        legal_age_gdpr_art8: legalAge ?? null,
-        compliance_gap,
-      };
-    });
-
-    return NextResponse.json({
-      items: itemsWithGap,
-      total: itemsWithGap.length,
-      observed_at: latestObserved,
-    }, {
-      headers: { "Cache-Control": "public, max-age=600, s-maxage=600" },
-    });
+    const itemsWithGap = rows.map(({ declaredMinAge, ...r }) => ({
+      ...r,
+      storeRating: declaredMinAge,
+      source:
+        "https://itunes.apple.com/lookup?bundleId=" +
+        encodeURIComponent(r.bundleId) +
+        "&country=" +
+        r.countryCode,
+    }));
+    return NextResponse.json(
+      {
+        items: itemsWithGap,
+        total: itemsWithGap.length,
+        observed_at: latestObserved,
+      },
+      {
+        headers: { "Cache-Control": "public, max-age=600, s-maxage=600" },
+      },
+    );
   } catch (e) {
     console.error("[children-v2/apps]", e);
     return NextResponse.json({ error: "Database error" }, { status: 500 });

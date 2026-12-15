@@ -1,8 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@react-pdf/renderer", "@react-pdf/font", "@react-pdf/layout", "@react-pdf/render"],
-  
+  outputFileTracingIncludes: {
+    "/api/fria/export": [
+      "./node_modules/@fontsource/inter/files/inter-latin*-normal.woff",
+    ],
+  },
+  serverExternalPackages: [
+    "@react-pdf/renderer",
+    "@react-pdf/font",
+    "@react-pdf/layout",
+    "@react-pdf/render",
+  ],
+
   reactStrictMode: true,
   poweredByHeader: false,
   headers: async () => [

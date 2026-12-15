@@ -3,8 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  runScenarioEngine, ANNEX_III_AREAS, SOURCES,
-  type ScenarioInput, type ScenarioResult, type DeployerRole, type SystemNature,
+  runScenarioEngine,
+  ANNEX_III_AREAS,
+  SOURCES,
+  type ScenarioInput,
+  type ScenarioResult,
+  type DeployerRole,
+  type SystemNature,
 } from "@/lib/scenario/omnibus-engine";
 
 const ROLES: { v: DeployerRole; l: string }[] = [
@@ -14,17 +19,26 @@ const ROLES: { v: DeployerRole; l: string }[] = [
 ];
 const NATURES: { v: SystemNature; l: string }[] = [
   { v: "standalone", l: "Stand-alone AI system" },
-  { v: "embedded_product", l: "Embedded in a regulated product (safety component)" },
+  {
+    v: "embedded_product",
+    l: "Embedded in a regulated product (safety component)",
+  },
   { v: "gpai", l: "General-purpose AI model" },
   { v: "transparency_only", l: "Generates content (text/image/audio/video)" },
   { v: "unsure", l: "Not sure" },
 ];
 
 const WEIGHT_COLOR: Record<string, string> = {
-  majority: "#34d399", minority: "#e8b84b", contested: "#ff5c5c", emerging: "#4f7cff",
+  majority: "#34d399",
+  minority: "#e8b84b",
+  contested: "#ff5c5c",
+  emerging: "#4f7cff",
 };
 const LIKELIHOOD_LABEL: Record<string, string> = {
-  baseline: "Baseline", "in-force": "In force", contingent: "Contingent risk", interpretive: "Interpretive",
+  baseline: "Baseline",
+  "in-force": "In force",
+  contingent: "Contingent risk",
+  interpretive: "Interpretive",
 };
 
 export default function ScenarioPage() {
@@ -54,7 +68,13 @@ export default function ScenarioPage() {
       }
       const data = await res.json();
       setAi(data.analysis);
-      setTimeout(() => document.getElementById("ai-result")?.scrollIntoView({ behavior: "smooth" }), 50);
+      setTimeout(
+        () =>
+          document
+            .getElementById("ai-result")
+            ?.scrollIntoView({ behavior: "smooth" }),
+        50,
+      );
     } catch (e) {
       setAiError(e instanceof Error ? e.message : "Analysis failed");
     } finally {
@@ -63,190 +83,452 @@ export default function ScenarioPage() {
   }
 
   function run() {
-    const input: ScenarioInput = { role, nature, annexArea, country, description };
+    const input: ScenarioInput = {
+      role,
+      nature,
+      annexArea,
+      country,
+      description,
+    };
     setResult(runScenarioEngine(input));
-    setTimeout(() => document.getElementById("scenario-result")?.scrollIntoView({ behavior: "smooth" }), 50);
+    setTimeout(
+      () =>
+        document
+          .getElementById("scenario-result")
+          ?.scrollIntoView({ behavior: "smooth" }),
+      50,
+    );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0d1b35", color: "#e8edf5" }}>
-      <header style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", padding: "18px 24px" }}>
-        <div style={{ maxWidth: 980, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Link href="/" style={{ fontWeight: 700, letterSpacing: 1, color: "#fff", textDecoration: "none" }}>AEGIS</Link>
+    <div
+      style={{ minHeight: "100vh", background: "#0d1b35", color: "#e8edf5" }}
+    >
+      <header
+        style={{
+          borderBottom: "1px solid rgba(255,255,255,0.08)",
+          padding: "18px 24px",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 980,
+            margin: "0 auto",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Link
+            href="/"
+            style={{
+              fontWeight: 700,
+              letterSpacing: 1,
+              color: "#fff",
+              textDecoration: "none",
+            }}
+          >
+            AEGIS
+          </Link>
           <nav style={{ display: "flex", gap: 18, fontSize: 13 }}>
-            <Link href="/" style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none" }}>Home</Link>
-            <Link href="/code-radar" style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none" }}>Code Radar</Link>
-            <Link href="/roadmap" style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none" }}>Roadmap</Link>
+            <Link
+              href="/"
+              style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none" }}
+            >
+              Home
+            </Link>
+            <Link
+              href="/code-radar"
+              style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none" }}
+            >
+              Code Radar
+            </Link>
+            <Link
+              href="/roadmap"
+              style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none" }}
+            >
+              Roadmap
+            </Link>
           </nav>
         </div>
       </header>
 
-      <main style={{ maxWidth: 980, margin: "0 auto", padding: "48px 24px 96px" }}>
-        <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#4f7cff", marginBottom: 14 }}>Regulatory Scenario Engine · Beta</p>
-        <h1 style={{ fontSize: 34, fontWeight: 800, color: "#fff", lineHeight: 1.15, marginBottom: 16 }}>
-          Don&apos;t just track the AI Act. Model how it could play out for <em>your</em> system.
-        </h1>
-        <p style={{ fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", maxWidth: 760, marginBottom: 36 }}>
-          The Digital Omnibus has been in force since 27 July 2026 and the high-risk dates are now fixed. The open question is no longer when, but whether your system is in scope, who owes a fundamental-rights assessment, and how strictly your national authority will read it. Describe your system and Aegis projects the plausible regulatory futures, your deadline, your exposure, and where the experts diverge. Every output is sourced. None of it is legal advice.
+      <main
+        style={{ maxWidth: 980, margin: "0 auto", padding: "48px 24px 96px" }}
+      >
+        <p
+          style={{
+            fontSize: 12,
+            fontWeight: 700,
+            letterSpacing: 1.5,
+            textTransform: "uppercase",
+            color: "#4f7cff",
+            marginBottom: 14,
+          }}
+        >
+          Regulatory Scenario Engine · Beta
         </p>
-        <p style={{marginBottom:20}}><a style={{color:"#9db9ff",textDecoration:"underline"}} href="/rights-graph/smart-glasses#protocol">Run the bystander test for smart glasses</a></p>
+        <h1
+          style={{
+            fontSize: 34,
+            fontWeight: 800,
+            color: "#fff",
+            lineHeight: 1.15,
+            marginBottom: 16,
+          }}
+        >
+          Which AI Act provisions should you check?
+        </h1>
+        <p
+          style={{
+            fontSize: 15,
+            lineHeight: 1.6,
+            color: "rgba(255,255,255,0.7)",
+            maxWidth: 760,
+            marginBottom: 36,
+          }}
+        >
+          Check a conditional timeline against the AI Act. The local review uses
+          your role, system type and selected area. It does not interpret your
+          free text or national law.
+        </p>
+        <p style={{ marginBottom: 20 }}>
+          <a
+            style={{ color: "#9db9ff", textDecoration: "underline" }}
+            href="/rights-graph/smart-glasses#protocol"
+          >
+            Run the bystander test for smart glasses
+          </a>
+        </p>
 
         {/* INPUT */}
-        <div style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: 24, background: "rgba(255,255,255,0.02)", marginBottom: 32 }}>
+        <div
+          style={{
+            border: "1px solid rgba(255,255,255,0.1)",
+            borderRadius: 14,
+            padding: 24,
+            background: "rgba(255,255,255,0.02)",
+            marginBottom: 32,
+          }}
+        >
           <Field label="Your role">
-            <Select value={role} onChange={(v) => setRole(v as DeployerRole)} options={ROLES.map((r) => ({ v: r.v, l: r.l }))} />
+            <Select
+              value={role}
+              onChange={(v) => setRole(v as DeployerRole)}
+              options={ROLES.map((r) => ({ v: r.v, l: r.l }))}
+            />
           </Field>
           <Field label="Nature of the system">
-            <Select value={nature} onChange={(v) => setNature(v as SystemNature)} options={NATURES.map((n) => ({ v: n.v, l: n.l }))} />
+            <Select
+              value={nature}
+              onChange={(v) => setNature(v as SystemNature)}
+              options={NATURES.map((n) => ({ v: n.v, l: n.l }))}
+            />
           </Field>
           <Field label="High-risk area (Annex III)">
-            <Select value={annexArea} onChange={setAnnexArea} options={ANNEX_III_AREAS.map((a) => ({ v: a.code, l: `${a.label} · ${a.note}` }))} />
+            <Select
+              value={annexArea}
+              onChange={setAnnexArea}
+              options={ANNEX_III_AREAS.map((a) => ({
+                v: a.code,
+                l: `${a.label} · ${a.note}`,
+              }))}
+            />
           </Field>
           <Field label="Primary country of deployment">
-            <input value={country} onChange={(e) => setCountry(e.target.value.toUpperCase().slice(0, 2))} placeholder="FR" style={inputStyle} />
+            <input
+              value={country}
+              onChange={(e) =>
+                setCountry(e.target.value.toUpperCase().slice(0, 2))
+              }
+              placeholder="FR"
+              style={inputStyle}
+            />
           </Field>
+          <p className="text-sm my-3 text-gold">
+            The local review stays in this browser. Optional AI selection sends
+            the fields below and above, including the description, to Anthropic.
+            Use public or fictional details only. AEGIS does not save new AI
+            requests or outputs in the analysis table.
+          </p>
           <Field label="Short description (optional)">
-            <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. CV-screening model used in hiring" style={inputStyle} />
+            <input
+              maxLength={600}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="e.g. CV-screening model used in hiring"
+              style={inputStyle}
+            />
           </Field>
-          <button onClick={run} style={{ marginTop: 8, width: "100%", padding: 14, fontSize: 15, fontWeight: 600, background: "#4f7cff", color: "#fff", border: "none", borderRadius: 10, cursor: "pointer" }}>
-            Run scenario analysis
+          <button
+            onClick={run}
+            style={{
+              marginTop: 8,
+              width: "100%",
+              padding: 14,
+              fontSize: 15,
+              fontWeight: 600,
+              background: "#4f7cff",
+              color: "#fff",
+              border: "none",
+              borderRadius: 10,
+              cursor: "pointer",
+            }}
+          >
+            Run local scenario review
           </button>
-          <button onClick={runAI} disabled={aiLoading} style={{ marginTop: 10, width: "100%", padding: 14, fontSize: 15, fontWeight: 600, background: aiLoading ? "rgba(255,255,255,0.1)" : "transparent", color: "#a78bfa", border: "1px solid rgba(167,139,250,0.4)", borderRadius: 10, cursor: aiLoading ? "default" : "pointer" }}>
-            {aiLoading ? "Reasoning over your system…" : "✦ Deep AI analysis (reasons on your specific system)"}
+          <button
+            onClick={runAI}
+            disabled={aiLoading}
+            style={{
+              marginTop: 10,
+              width: "100%",
+              padding: 14,
+              fontSize: 15,
+              fontWeight: 600,
+              background: aiLoading ? "rgba(255,255,255,0.1)" : "transparent",
+              color: "#a78bfa",
+              border: "1px solid rgba(167,139,250,0.4)",
+              borderRadius: 10,
+              cursor: aiLoading ? "default" : "pointer",
+            }}
+          >
+            {aiLoading
+              ? "Selecting questions…"
+              : "Select review questions with AI"}
           </button>
-          {aiError && <p style={{ fontSize: 12, color: "#ff7676", marginTop: 8 }}>{aiError}</p>}
+          {aiError && (
+            <p style={{ fontSize: 12, color: "#ff7676", marginTop: 8 }}>
+              {aiError}
+            </p>
+          )}
         </div>
 
         {ai && (
-          <div id="ai-result" style={{ marginBottom: 36 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "#a78bfa" }}>✦ Deep analysis — reasoned on your system</span>
-            </div>
-
-            {ai.classification && (
-              <div style={{ border: "1px solid rgba(167,139,250,0.3)", borderRadius: 14, padding: 22, background: "linear-gradient(180deg, rgba(167,139,250,0.07), rgba(255,255,255,0.02))", marginBottom: 24 }}>
-                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "#a78bfa", marginBottom: 8 }}>Classification</p>
-                <p style={{ fontSize: 20, fontWeight: 700, color: "#fff", marginBottom: 8 }}>{String(ai.classification.verdict ?? "").replace(/_/g, " ")}</p>
-                <p style={{ fontSize: 13, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", marginBottom: ai.classification.profilingFlag ? 10 : 0 }}>{ai.classification.reasoning}</p>
-                {ai.classification.profilingFlag && (
-                  <p style={{ fontSize: 12, lineHeight: 1.55, color: "#ff9b9b", background: "rgba(255,92,92,0.08)", border: "1px solid rgba(255,92,92,0.25)", borderRadius: 8, padding: 10 }}>⚠ Profiling: {ai.classification.profilingFlag}</p>
-                )}
-                {ai.classification.verified === false && ai.classification.gap && (
-                  <p style={{ fontSize: 12, lineHeight: 1.55, color: "#e8b84b", marginTop: 10 }}>Not fully determinable: {ai.classification.gap}</p>
-                )}
-              </div>
-            )}
-
-            {ai.personalDeadline && (
-              <div style={{ border: "1px solid rgba(79,124,255,0.3)", borderRadius: 14, padding: 20, background: "rgba(79,124,255,0.05)", marginBottom: 24 }}>
-                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "#4f7cff", marginBottom: 6 }}>Your deadline</p>
-                <p style={{ fontSize: 20, fontWeight: 700, color: "#fff", marginBottom: 6 }}>{ai.personalDeadline.date}</p>
-                <p style={{ fontSize: 13, lineHeight: 1.6, color: "rgba(255,255,255,0.65)" }}>{ai.personalDeadline.note}</p>
-              </div>
-            )}
-
-            {Array.isArray(ai.scenarios) && ai.scenarios.length > 0 && (
-              <>
-                <h2 style={sectionTitle}>Plausible futures for your system</h2>
-                <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
-                  {ai.scenarios.map((sc: any, i: number) => (
-                    <div key={i} style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: 18, background: "rgba(255,255,255,0.02)" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 8, flexWrap: "wrap" }}>
-                        <span style={{ fontSize: 15, fontWeight: 700, color: "#fff" }}>{sc.label}</span>
-                        {sc.likelihood && <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "3px 9px", borderRadius: 5, background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)" }}>{sc.likelihood}</span>}
-                      </div>
-                      {sc.trigger && <p style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.6)", marginBottom: 6 }}><strong style={{ color: "rgba(255,255,255,0.8)" }}>Trigger · </strong>{sc.trigger}</p>}
-                      {sc.deadline && <p style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.6)", marginBottom: 6 }}><strong style={{ color: "rgba(255,255,255,0.8)" }}>Deadline · </strong>{sc.deadline}</p>}
-                      {sc.exposure && <p style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.6)" }}><strong style={{ color: "rgba(255,255,255,0.8)" }}>Exposure · </strong>{sc.exposure}</p>}
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {Array.isArray(ai.divergences) && ai.divergences.length > 0 && (
-              <>
-                <h2 style={sectionTitle}>Where interpretations diverge</h2>
-                <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
-                  {ai.divergences.map((d: any, i: number) => (
-                    <div key={i} style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: 18, background: "rgba(255,255,255,0.02)" }}>
-                      <p style={{ fontSize: 14, fontWeight: 600, color: "#fff", marginBottom: 12 }}>{d.question}</p>
-                      {Array.isArray(d.positions) && d.positions.map((p: any, j: number) => (
-                        <div key={j} style={{ display: "flex", gap: 10, marginBottom: 8, alignItems: "flex-start" }}>
-                          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "3px 7px", borderRadius: 4, background: `${WEIGHT_COLOR[p.weight] ?? "rgba(255,255,255,0.1)"}22`, color: WEIGHT_COLOR[p.weight] ?? "rgba(255,255,255,0.6)", whiteSpace: "nowrap", marginTop: 2 }}>{p.weight}</span>
-                          <div>
-                            <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.85)" }}>{p.stance}</span>
-                            <span style={{ fontSize: 12, lineHeight: 1.5, color: "rgba(255,255,255,0.55)", display: "block" }}>{p.basis}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {Array.isArray(ai.robustActions) && ai.robustActions.length > 0 && (
-              <>
-                <h2 style={sectionTitle}>Actions robust to every scenario</h2>
-                <div style={{ border: "1px solid rgba(52,211,153,0.25)", borderRadius: 12, padding: 18, background: "rgba(52,211,153,0.04)", marginBottom: 24 }}>
-                  {ai.robustActions.map((a: string, i: number) => (
-                    <div key={i} style={{ display: "flex", gap: 10, marginBottom: i === ai.robustActions.length - 1 ? 0 : 10 }}>
-                      <span style={{ color: "#34d399", fontWeight: 700 }}>✓</span>
-                      <span style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.7)" }}>{a}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <div style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: 16, background: "rgba(255,255,255,0.02)" }}>
-              <p style={{ fontSize: 12, lineHeight: 1.6, color: "rgba(255,255,255,0.55)", marginBottom: 12 }}>{ai.caveat ?? "This is regulatory scenario intelligence, not legal advice. Validate with a qualified professional."}</p>
-              <p style={{ fontSize: 11, color: "rgba(255,255,255,0.4)" }}>Reasoned by Aegis over a sourced AI Act knowledge base. Grounded in the cited sources below; not a substitute for professional review.</p>
-            </div>
-          </div>
+          <section id="ai-result" className="mb-6 p-5 rounded-xl bg-surface">
+            <h2 className="text-xl mb-2">Review questions selected by AI</h2>
+            <p>These are editorial prompts. Relevance still needs review.</p>
+            <ul className="list-disc ml-5 my-4">
+              {ai.robustActions.map((s: string) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <a
+              className="text-cyan underline"
+              href="https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"
+            >
+              Read the consolidated AI Act
+            </a>
+          </section>
         )}
-
         {result && (
           <div id="scenario-result">
             {/* Personal deadline */}
-            <div style={{ border: "1px solid rgba(79,124,255,0.3)", borderRadius: 14, padding: 22, background: "linear-gradient(180deg, rgba(79,124,255,0.07), rgba(255,255,255,0.02))", marginBottom: 28 }}>
-              <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "#4f7cff", marginBottom: 8 }}>Your deadline</p>
-              <p style={{ fontSize: 22, fontWeight: 700, color: "#fff", marginBottom: 8 }}>{result.personalDeadline}</p>
-              <p style={{ fontSize: 13, lineHeight: 1.6, color: "rgba(255,255,255,0.65)" }}>{result.deadlineConfidence}</p>
+            <div
+              style={{
+                border: "1px solid rgba(79,124,255,0.3)",
+                borderRadius: 14,
+                padding: 22,
+                background:
+                  "linear-gradient(180deg, rgba(79,124,255,0.07), rgba(255,255,255,0.02))",
+                marginBottom: 28,
+              }}
+            >
+              <p
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  textTransform: "uppercase",
+                  color: "#4f7cff",
+                  marginBottom: 8,
+                }}
+              >
+                Your deadline
+              </p>
+              <p
+                style={{
+                  fontSize: 22,
+                  fontWeight: 700,
+                  color: "#fff",
+                  marginBottom: 8,
+                }}
+              >
+                {result.personalDeadline}
+              </p>
+              <p
+                style={{
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                  color: "rgba(255,255,255,0.65)",
+                }}
+              >
+                {result.deadlineConfidence}
+              </p>
             </div>
 
             {/* Scenarios */}
             <h2 style={sectionTitle}>Plausible regulatory futures</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+                marginBottom: 32,
+              }}
+            >
               {result.scenarios.map((sc) => (
-                <div key={sc.id} style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: 18, background: "rgba(255,255,255,0.02)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 8, flexWrap: "wrap" }}>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: "#fff" }}>{sc.label}</span>
-                    <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "3px 9px", borderRadius: 5, background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)", whiteSpace: "nowrap" }}>{LIKELIHOOD_LABEL[sc.likelihood]}</span>
+                <div
+                  key={sc.id}
+                  style={{
+                    border: "1px solid rgba(255,255,255,0.08)",
+                    borderRadius: 12,
+                    padding: 18,
+                    background: "rgba(255,255,255,0.02)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: 12,
+                      marginBottom: 8,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span
+                      style={{ fontSize: 15, fontWeight: 700, color: "#fff" }}
+                    >
+                      {sc.label}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: 0.5,
+                        textTransform: "uppercase",
+                        padding: "3px 9px",
+                        borderRadius: 5,
+                        background: "rgba(255,255,255,0.06)",
+                        color: "rgba(255,255,255,0.6)",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {LIKELIHOOD_LABEL[sc.likelihood]}
+                    </span>
                   </div>
-                  <p style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.6)", marginBottom: 8 }}><strong style={{ color: "rgba(255,255,255,0.8)" }}>Trigger · </strong>{sc.trigger}</p>
-                  <p style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.6)", marginBottom: 8 }}><strong style={{ color: "rgba(255,255,255,0.8)" }}>Deadline · </strong>{sc.deadline} — {sc.deadlineNote}</p>
-                  <p style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.6)" }}><strong style={{ color: "rgba(255,255,255,0.8)" }}>Exposure · </strong>{sc.exposure}</p>
+                  <p
+                    style={{
+                      fontSize: 13,
+                      lineHeight: 1.55,
+                      color: "rgba(255,255,255,0.6)",
+                      marginBottom: 8,
+                    }}
+                  >
+                    <strong style={{ color: "rgba(255,255,255,0.8)" }}>
+                      Trigger ·{" "}
+                    </strong>
+                    {sc.trigger}
+                  </p>
+                  <p
+                    style={{
+                      fontSize: 13,
+                      lineHeight: 1.55,
+                      color: "rgba(255,255,255,0.6)",
+                      marginBottom: 8,
+                    }}
+                  >
+                    <strong style={{ color: "rgba(255,255,255,0.8)" }}>
+                      Deadline ·{" "}
+                    </strong>
+                    {sc.deadline} — {sc.deadlineNote}
+                  </p>
+                  <p
+                    style={{
+                      fontSize: 13,
+                      lineHeight: 1.55,
+                      color: "rgba(255,255,255,0.6)",
+                    }}
+                  >
+                    <strong style={{ color: "rgba(255,255,255,0.8)" }}>
+                      Exposure ·{" "}
+                    </strong>
+                    {sc.exposure}
+                  </p>
                 </div>
               ))}
             </div>
 
             {/* Divergences — the differentiator */}
-            <h2 style={sectionTitle}>Where the experts diverge</h2>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", marginBottom: 16, maxWidth: 720 }}>
-              The most useful thing isn&apos;t the rule — it&apos;s where interpretations split. These are real, sourced tensions, not generated probabilities.
+            <h2 style={sectionTitle}>Questions to resolve</h2>
+            <p
+              style={{
+                fontSize: 13,
+                color: "rgba(255,255,255,0.55)",
+                marginBottom: 16,
+                maxWidth: 720,
+              }}
+            >
+              These questions help identify missing evidence.
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 }}>
-              {result.divergences.map((d, i) => (
-                <div key={i} style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: 18, background: "rgba(255,255,255,0.02)" }}>
-                  <p style={{ fontSize: 14, fontWeight: 600, color: "#fff", marginBottom: 12 }}>{d.question}</p>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+                marginBottom: 32,
+              }}
+            >
+              {result.comparisons.map((d, i) => (
+                <div
+                  key={i}
+                  style={{
+                    border: "1px solid rgba(255,255,255,0.08)",
+                    borderRadius: 12,
+                    padding: 18,
+                    background: "rgba(255,255,255,0.02)",
+                  }}
+                >
+                  <p
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: "#fff",
+                      marginBottom: 12,
+                    }}
+                  >
+                    {d.question}
+                  </p>
                   {d.positions.map((p, j) => (
-                    <div key={j} style={{ display: "flex", gap: 10, marginBottom: 8, alignItems: "flex-start" }}>
-                      <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "3px 7px", borderRadius: 4, background: `${WEIGHT_COLOR[p.weight]}22`, color: WEIGHT_COLOR[p.weight], whiteSpace: "nowrap", marginTop: 2 }}>{p.weight}</span>
+                    <div
+                      key={j}
+                      style={{
+                        display: "flex",
+                        gap: 10,
+                        marginBottom: 8,
+                        alignItems: "flex-start",
+                      }}
+                    >
                       <div>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.85)" }}>{p.stance}</span>
-                        <span style={{ fontSize: 12, lineHeight: 1.5, color: "rgba(255,255,255,0.55)", display: "block" }}>{p.basis}</span>
+                        <span
+                          style={{
+                            fontSize: 13,
+                            fontWeight: 600,
+                            color: "rgba(255,255,255,0.85)",
+                          }}
+                        >
+                          {p.stance}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 12,
+                            lineHeight: 1.5,
+                            color: "rgba(255,255,255,0.55)",
+                            display: "block",
+                          }}
+                        >
+                          {p.basis}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -256,33 +538,113 @@ export default function ScenarioPage() {
 
             {/* Robust actions */}
             <h2 style={sectionTitle}>Actions robust to every scenario</h2>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", marginBottom: 16, maxWidth: 720 }}>
-              These are worth doing whether the deadline lands in 2026 or 2027 — so you don&apos;t have to bet.
+            <p
+              style={{
+                fontSize: 13,
+                color: "rgba(255,255,255,0.55)",
+                marginBottom: 16,
+                maxWidth: 720,
+              }}
+            >
+              These are worth doing whether the deadline lands in 2026 or 2027 —
+              so you don&apos;t have to bet.
             </p>
-            <div style={{ border: "1px solid rgba(52,211,153,0.25)", borderRadius: 12, padding: 18, background: "rgba(52,211,153,0.04)", marginBottom: 32 }}>
+            <div
+              style={{
+                border: "1px solid rgba(52,211,153,0.25)",
+                borderRadius: 12,
+                padding: 18,
+                background: "rgba(52,211,153,0.04)",
+                marginBottom: 32,
+              }}
+            >
               {result.robustActions.map((a, i) => (
-                <div key={i} style={{ display: "flex", gap: 10, marginBottom: i === result.robustActions.length - 1 ? 0 : 10 }}>
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    gap: 10,
+                    marginBottom:
+                      i === result.robustActions.length - 1 ? 0 : 10,
+                  }}
+                >
                   <span style={{ color: "#34d399", fontWeight: 700 }}>✓</span>
-                  <span style={{ fontSize: 13, lineHeight: 1.55, color: "rgba(255,255,255,0.7)" }}>{a}</span>
+                  <span
+                    style={{
+                      fontSize: 13,
+                      lineHeight: 1.55,
+                      color: "rgba(255,255,255,0.7)",
+                    }}
+                  >
+                    {a}
+                  </span>
                 </div>
               ))}
             </div>
 
             {/* Caveat + sources */}
-            <div style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: 16, background: "rgba(255,255,255,0.02)" }}>
-              <p style={{ fontSize: 12, lineHeight: 1.6, color: "rgba(255,255,255,0.55)", marginBottom: 12 }}>{result.caveat}</p>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: 8 }}>Sources</p>
+            <div
+              style={{
+                border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: 12,
+                padding: 16,
+                background: "rgba(255,255,255,0.02)",
+              }}
+            >
+              <p
+                style={{
+                  fontSize: 12,
+                  lineHeight: 1.6,
+                  color: "rgba(255,255,255,0.55)",
+                  marginBottom: 12,
+                }}
+              >
+                {result.caveat}
+              </p>
+              <p
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  textTransform: "uppercase",
+                  color: "rgba(255,255,255,0.4)",
+                  marginBottom: 8,
+                }}
+              >
+                Sources
+              </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {SOURCES.map((s) => (
-                  <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#4f7cff", textDecoration: "none", border: "1px solid rgba(79,124,255,0.25)", borderRadius: 6, padding: "3px 8px" }}>{s.label} ↗</a>
+                  <a
+                    key={s.id}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      fontSize: 11,
+                      color: "#4f7cff",
+                      textDecoration: "none",
+                      border: "1px solid rgba(79,124,255,0.25)",
+                      borderRadius: 6,
+                      padding: "3px 8px",
+                    }}
+                  >
+                    {s.label} ↗
+                  </a>
                 ))}
               </div>
             </div>
 
             <div style={{ marginTop: 28, textAlign: "center" }}>
               <p style={{ fontSize: 13, color: "rgba(255,255,255,0.55)" }}>
-                Want this analysis for a specific system, with an exportable plan?{" "}
-                <Link href="/" style={{ color: "#4f7cff", textDecoration: "none" }}>Request contributor access →</Link>
+                Want this analysis for a specific system, with an exportable
+                plan?{" "}
+                <Link
+                  href="/"
+                  style={{ color: "#4f7cff", textDecoration: "none" }}
+                >
+                  Request contributor access →
+                </Link>
               </p>
             </div>
           </div>
@@ -293,24 +655,69 @@ export default function ScenarioPage() {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: "100%", padding: "11px 13px", fontSize: 14, background: "rgba(7,21,37,0.6)",
-  border: "1px solid rgba(255,255,255,0.12)", borderRadius: 9, color: "#fff", outline: "none",
+  width: "100%",
+  padding: "11px 13px",
+  fontSize: 14,
+  background: "rgba(7,21,37,0.6)",
+  border: "1px solid rgba(255,255,255,0.12)",
+  borderRadius: 9,
+  color: "#fff",
+  outline: "none",
 };
-const sectionTitle: React.CSSProperties = { fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 12 };
+const sectionTitle: React.CSSProperties = {
+  fontSize: 18,
+  fontWeight: 700,
+  color: "#fff",
+  marginBottom: 12,
+};
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <label style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase", color: "rgba(255,255,255,0.45)", marginBottom: 6 }}>{label}</label>
+      <label
+        style={{
+          display: "block",
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: 1,
+          textTransform: "uppercase",
+          color: "rgba(255,255,255,0.45)",
+          marginBottom: 6,
+        }}
+      >
+        {label}
+      </label>
       {children}
     </div>
   );
 }
 
-function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { v: string; l: string }[] }) {
+function Select({
+  value,
+  onChange,
+  options,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: { v: string; l: string }[];
+}) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} style={{ ...inputStyle, appearance: "none", cursor: "pointer" }}>
-      {options.map((o) => <option key={o.v} value={o.v} style={{ background: "#0d1b35" }}>{o.l}</option>)}
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      style={{ ...inputStyle, appearance: "none", cursor: "pointer" }}
+    >
+      {options.map((o) => (
+        <option key={o.v} value={o.v} style={{ background: "#0d1b35" }}>
+          {o.l}
+        </option>
+      ))}
     </select>
   );
 }

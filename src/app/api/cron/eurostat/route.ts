@@ -3,9 +3,33 @@ import { insertSignals, buildExternalId } from "@/lib/signal-inserter";
 import { verifyCronSecret } from "@/lib/cron-auth";
 
 const EU27 = new Set([
-  "AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR",
-  "DE","GR","HU","IE","IT","LV","LT","LU","MT","NL",
-  "PL","PT","RO","SK","SI","ES","SE",
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "FR",
+  "DE",
+  "GR",
+  "HU",
+  "IE",
+  "IT",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SK",
+  "SI",
+  "ES",
+  "SE",
 ]);
 
 interface EurostatObs {
@@ -16,7 +40,7 @@ interface EurostatObs {
 
 async function fetchEurostatSeries(
   datasetCode: string,
-  params: Record<string, string>
+  params: Record<string, string>,
 ): Promise<EurostatObs[]> {
   const query = new URLSearchParams({ format: "JSON", lang: "EN", ...params });
   const url = `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${datasetCode}?${query}`;
@@ -47,17 +71,20 @@ async function fetchEurostatSeries(
   }
 
   const geoLabels = Object.keys(dimIndexMap["geo"] ?? {});
-  const timeLabels = Object.keys(dimIndexMap["time"] ?? {}).sort((a, b) => Number(b) - Number(a));
+  const timeLabels = Object.keys(dimIndexMap["time"] ?? {}).sort(
+    (a, b) => Number(b) - Number(a),
+  );
 
   const results: EurostatObs[] = [];
 
   for (const geo of geoLabels) {
-    const country = geo.toUpperCase();
-    if (!EU27.has(country)) continue;
+    const country = geo === "EL" ? "GR" : geo.toUpperCase();
+    if (country !== "EU27_2020" && !EU27.has(country)) continue;
 
     const geoPos = dimIndexMap["geo"][geo];
 
     for (const year of timeLabels) {
+      if (!/^\d{4}$/.test(year)) continue;
       const timePos = dimIndexMap["time"][year];
       let baseIdx = geoPos * stride["geo"] + timePos * stride["time"];
 
@@ -67,32 +94,22 @@ async function fetchEurostatSeries(
         if (paramVal && dimIndexMap[dim]?.[paramVal] !== undefined) {
           baseIdx += dimIndexMap[dim][paramVal] * stride[dim];
         } else {
+          if (paramVal || Object.keys(dimIndexMap[dim]).length !== 1)
+            throw new Error("Ambiguous Eurostat dimension " + dim);
           const firstPos = Object.values(dimIndexMap[dim] ?? {})[0] ?? 0;
           baseIdx += firstPos * stride[dim];
         }
       }
 
       const val = values[baseIdx];
-      if (val !== undefined && val !== null) {
-        results.push({ country, value: Math.round(val * 10) / 10, year: parseInt(year) });
-        break;
+      if (Number.isFinite(val)) {
+        results.push({ country, value: val, year: parseInt(year) });
+        if (country !== "EU27_2020") break;
       }
     }
   }
 
   return results;
-}
-
-async function fetchEuAverage(
-  datasetCode: string,
-  params: Record<string, string>
-): Promise<number | null> {
-  try {
-    const obs = await fetchEurostatSeries(datasetCode, { ...params, geo: "EU27_2020" });
-    return obs[0]?.value ?? null;
-  } catch {
-    return null;
-  }
 }
 
 export async function GET(request: NextRequest) {
@@ -105,16 +122,27 @@ export async function GET(request: NextRequest) {
   const sharedParams = { sex: "T", age: "Y20-64", unit: "PC", c_birth: "FOR" };
 
   try {
-    const [empObs, empEuAvg] = await Promise.all([
-      fetchEurostatSeries("lfsa_ergacob", sharedParams),
-      fetchEuAverage("lfsa_ergacob", sharedParams),
-    ]);
-
-    for (const obs of empObs) {
+    const rows = await fetchEurostatSeries("lfsa_ergacob", sharedParams);
+    const averages = new Map(
+      rows
+        .filter((r) => r.country === "EU27_2020")
+        .map((r) => [r.year, r.value]),
+    );
+    for (const obs of rows.filter((r) => r.country !== "EU27_2020")) {
+      const empEuAvg = averages.get(obs.year) ?? null;
       const delta = empEuAvg !== null ? obs.value - empEuAvg : null;
-      const severity = delta !== null
-        ? delta <= -15 ? "critical" : delta <= -8 ? "elevated" : "watch"
-        : obs.value < 55 ? "critical" : obs.value < 63 ? "elevated" : "watch";
+      const severity =
+        delta !== null
+          ? delta <= -15
+            ? "critical"
+            : delta <= -8
+              ? "elevated"
+              : "watch"
+          : obs.value < 55
+            ? "critical"
+            : obs.value < 63
+              ? "elevated"
+              : "watch";
 
       allSignals.push({
         country: obs.country,
@@ -126,10 +154,22 @@ export async function GET(request: NextRequest) {
         summary: `Employment rate for foreign-born population aged 20-64: ${obs.value}%.${empEuAvg !== null ? ` EU27 average: ${empEuAvg}%. Delta: ${Math.round((obs.value - empEuAvg) * 10) / 10}pp.` : ""}`,
         value_observed: obs.value,
         value_eu_avg: empEuAvg ?? undefined,
+        metadata: {
+          review: "pending",
+          filters: sharedParams,
+          aggregate: "EU27_2020",
+          receivedAt: new Date().toISOString(),
+        },
         source_label: "Eurostat LFS — lfsa_ergacob",
-        source_url: "https://ec.europa.eu/eurostat/databrowser/view/lfsa_ergacob/default/table",
+        source_url:
+          "https://ec.europa.eu/eurostat/databrowser/view/lfsa_ergacob/default/table",
         year_observed: obs.year,
-        external_id: buildExternalId("eurostat", "lfsa-ergacob", obs.country, String(obs.year)),
+        external_id: buildExternalId(
+          "eurostat",
+          "lfsa-ergacob",
+          obs.country,
+          String(obs.year),
+        ),
       });
     }
   } catch (e: unknown) {
@@ -140,14 +180,18 @@ export async function GET(request: NextRequest) {
     errors.push("No data extracted — check Eurostat API availability");
   }
 
-  const result = allSignals.length > 0
-    ? await insertSignals(allSignals)
-    : { inserted: 0, skipped: 0, errors: [] };
+  const result =
+    allSignals.length > 0
+      ? await insertSignals(allSignals)
+      : { inserted: 0, skipped: 0, errors: [] };
 
-  return NextResponse.json({
-    processed: allSignals.length,
-    ...result,
-    errors: [...result.errors, ...errors],
-    timestamp: new Date().toISOString(),
-  });
+  return NextResponse.json(
+    {
+      processed: allSignals.length,
+      ...result,
+      errors: [...result.errors, ...errors],
+      timestamp: new Date().toISOString(),
+    },
+    { status: errors.length || result.errors.length ? 502 : 200 },
+  );
 }

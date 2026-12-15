@@ -4,18 +4,18 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Aegis — Fundamental Rights Intelligence for the EU AI Act",
+    default: "AEGIS — Fundamental rights in practice",
     template: "%s | Aegis",
   },
   description:
-    "Open, non-profit observatory for EU fundamental rights intelligence — grounding AI Act assessments in real FRA, Eurostat and case-law data. Built with researchers and policy experts.",
+    "Test safeguards in recruitment, police biometrics and smart glasses. Check primary sources and export a review brief.",
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+    process.env.NEXT_PUBLIC_APP_URL || "https://aegis-eu.com",
   ),
   openGraph: {
-    title: "Aegis — Fundamental Rights Intelligence for the EU AI Act",
+    title: "AEGIS — Fundamental rights in practice",
     description:
-      "Open, non-profit observatory for EU fundamental rights intelligence — grounding AI Act assessments in real FRA, Eurostat and case-law data. Built with researchers and policy experts.",
+      "Test safeguards in recruitment, police biometrics and smart glasses. Check primary sources and export a review brief.",
     type: "website",
     locale: "en_EU",
   },

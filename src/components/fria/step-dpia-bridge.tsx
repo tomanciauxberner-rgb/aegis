@@ -16,9 +16,9 @@ export function StepDpiaBridge({ state, onUpdate }: Props) {
           DPIA Bridge
         </h2>
         <p className="text-sm text-text-muted">
-          Article 27(4) allows you to build on an existing Data Protection Impact
-          Assessment (GDPR Art. 35). If you have already conducted a DPIA for this
-          AI system, link it here to avoid duplication.
+          Article 27(4) allows you to build on an existing Data Protection
+          Impact Assessment (GDPR Art. 35). If you have already conducted a DPIA
+          for this AI system, link it here to avoid duplication.
         </p>
       </div>
 
@@ -26,10 +26,16 @@ export function StepDpiaBridge({ state, onUpdate }: Props) {
         <Link2 className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
         <div className="text-sm text-text-muted">
           <p>
-            <strong className="text-text">Art. 27(4):</strong> Where obligations under paragraph 1
-            are already met through a DPIA under GDPR Art. 35, the FRIA shall complement
-            that assessment. You do not need to duplicate work already covered by the DPIA,
-            but you must address fundamental rights concerns beyond data protection.
+            <strong className="text-text">Art. 27(4):</strong> For obligations
+            already met in a DPIA under GDPR Article 35 or Article 27 of
+            Directive (EU) 2016/680, include relevant extracts or
+            cross-references as appropriate. Record what still needs assessment.{" "}
+            <a
+              className="underline"
+              href="https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"
+            >
+              Consolidated text
+            </a>
           </p>
         </div>
       </div>
@@ -63,10 +69,11 @@ export function StepDpiaBridge({ state, onUpdate }: Props) {
       <div className="bg-gold-soft/50 border border-gold/20 rounded-lg p-4 flex items-start gap-3">
         <AlertTriangle className="w-4 h-4 text-gold mt-0.5 flex-shrink-0" />
         <div className="text-xs text-text-muted">
-          <strong className="text-gold">Important:</strong> Even if you have a comprehensive DPIA,
-          the FRIA must address fundamental rights beyond data protection — including
-          non-discrimination, human dignity, equality, access to justice, and other
-          Charter rights relevant to your AI system. A DPIA alone is not sufficient.
+          <strong className="text-gold">Important:</strong> Even if you have a
+          comprehensive DPIA, the FRIA must address fundamental rights beyond
+          data protection — including non-discrimination, human dignity,
+          equality, access to justice, and other Charter rights relevant to your
+          AI system. A DPIA alone is not sufficient.
         </div>
       </div>
     </div>

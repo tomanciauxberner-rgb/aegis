@@ -3,10 +3,14 @@ import type { MetadataRoute } from "next";
 const BASE = process.env.NEXT_PUBLIC_APP_URL || "https://aegis-eu.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
   const weekly: [string, number][] = [
     ["", 1],
+    ["/signals", 0.8],
+    ["/overview", 0.8],
+    ["/rights-graph/smart-glasses", 0.8],
+    ["/children", 0.8],
+    ["/fria-studio", 0.8],
+
     ["/code-radar", 0.8],
     ["/rights-graph", 0.8],
     ["/rights-graph/discrimination", 0.9],
@@ -29,13 +33,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...weekly.map(([route, priority]) => ({
       url: `${BASE}${route}`,
-      lastModified: now,
       changeFrequency: "weekly" as const,
       priority,
     })),
     ...monthly.map(([route, priority]) => ({
       url: `${BASE}${route}`,
-      lastModified: now,
       changeFrequency: "monthly" as const,
       priority,
     })),

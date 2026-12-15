@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Download, Send, CheckCircle, Loader2, AlertCircle } from "lucide-react";
+import {
+  FileText,
+  Download,
+  Send,
+  CheckCircle,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { riskScore } from "@/lib/utils";
 import type { FriaWizardState } from "@/types";
@@ -14,21 +21,24 @@ interface Props {
 
 const RISK_COLORS: Record<string, string> = {
   critical: "text-danger",
-  high:     "text-danger/80",
-  medium:   "text-gold",
-  low:      "text-success",
-  minimal:  "text-text-muted",
+  high: "text-danger/80",
+  medium: "text-gold",
+  low: "text-success",
+  minimal: "text-text-muted",
 };
 
 export function StepExport({ state, friaId }: Props) {
-  const [pdfLoading, setPdfLoading]   = useState(false);
+  const [pdfLoading, setPdfLoading] = useState(false);
   const [jsonLoading, setJsonLoading] = useState(false);
-  const [error, setError]             = useState<string | null>(null);
-  const [finalizing, setFinalizing]   = useState(false);
-  const [friaStatus, setFriaStatus]   = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [finalizing, setFinalizing] = useState(false);
+  const [friaStatus, setFriaStatus] = useState<string | null>(null);
 
   async function finalize(targetStatus: "in_review" | "published") {
-    if (!friaId) { setError("Save the draft first before finalising."); return; }
+    if (!friaId) {
+      setError("Save the draft first before finalising.");
+      return;
+    }
     setFinalizing(true);
     setError(null);
     try {
@@ -51,22 +61,50 @@ export function StepExport({ state, friaId }: Props) {
   }
 
   const completionChecks = [
-    { label: "Deployment context described",  done: !!state.context.deploymentDescription },
-    { label: "Affected populations identified", done: state.affectedGroups.length > 0 },
-    { label: "Risks assessed",                done: state.risks.length > 0 },
-    { label: "Mitigation measures defined",   done: state.mitigations.length > 0 },
-    { label: "Human oversight documented",    done: !!state.context.humanOversightMeasures },
+    {
+      label: "Deployment context described",
+      done: !!state.context.deploymentDescription,
+    },
+    {
+      label: "Affected populations identified",
+      done: state.affectedGroups.length > 0,
+    },
+    {
+      label: "Period and frequency entered",
+      done: !!(state.context.operationalFrequency && state.context.duration),
+    },
+    {
+      label: "Governance and complaint response entered",
+      done: !!state.context.complaints,
+    },
+    { label: "Risks assessed", done: state.risks.length > 0 },
+    {
+      label: "Mitigation measures defined",
+      done: state.mitigations.length > 0,
+    },
+    {
+      label: "Human oversight documented",
+      done: !!state.context.humanOversightMeasures,
+    },
   ];
 
   const completionRate = Math.round(
-    (completionChecks.filter((c) => c.done).length / completionChecks.length) * 100
+    (completionChecks.filter((c) => c.done).length / completionChecks.length) *
+      100,
   );
 
-  const overallRisks = state.risks.map((r) => riskScore(r.likelihood, r.severity));
-  const highestRisk = overallRisks.includes("critical") ? "critical"
-    : overallRisks.includes("high")   ? "high"
-    : overallRisks.includes("medium") ? "medium"
-    : "low";
+  const overallRisks = state.risks.map((r) =>
+    riskScore(r.likelihood, r.severity),
+  );
+  const highestRisk = overallRisks.includes("critical")
+    ? "critical"
+    : overallRisks.includes("high")
+      ? "high"
+      : overallRisks.includes("medium")
+        ? "medium"
+        : overallRisks.includes("low")
+          ? "low"
+          : "minimal";
 
   async function doExport(format: "pdf" | "json") {
     setError(null);
@@ -79,7 +117,7 @@ export function StepExport({ state, friaId }: Props) {
         body: JSON.stringify({
           state,
           systemName: "AI System",
-          orgName:    "Organisation",
+          orgName: "Organisation",
           format,
         }),
       });
@@ -90,9 +128,9 @@ export function StepExport({ state, friaId }: Props) {
       }
 
       const blob = await res.blob();
-      const url  = URL.createObjectURL(blob);
-      const a    = document.createElement("a");
-      a.href     = url;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
       a.download = `fria-export-${Date.now()}.${format}`;
       document.body.appendChild(a);
       a.click();
@@ -112,8 +150,8 @@ export function StepExport({ state, friaId }: Props) {
           Assessment Summary & Export
         </h2>
         <p className="text-sm text-text-muted">
-          Review your FRIA assessment before generating the final report.
-          Exports are structured for Article 27 compliance and authority notification.
+          Review your FRIA assessment before generating the final report. Check
+          scope, evidence and notification requirements before use.
         </p>
       </div>
 
@@ -127,10 +165,16 @@ export function StepExport({ state, friaId }: Props) {
       <div className="bg-surface border border-border rounded-lg p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold">Completion Status</h3>
-          <span className={cn(
-            "text-sm font-bold",
-            completionRate === 100 ? "text-success" : completionRate >= 60 ? "text-gold" : "text-danger"
-          )}>
+          <span
+            className={cn(
+              "text-sm font-bold",
+              completionRate === 100
+                ? "text-success"
+                : completionRate >= 60
+                  ? "text-gold"
+                  : "text-danger",
+            )}
+          >
             {completionRate}%
           </span>
         </div>
@@ -138,7 +182,11 @@ export function StepExport({ state, friaId }: Props) {
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              completionRate === 100 ? "bg-success" : completionRate >= 60 ? "bg-gold" : "bg-danger"
+              completionRate === 100
+                ? "bg-success"
+                : completionRate >= 60
+                  ? "bg-gold"
+                  : "bg-danger",
             )}
             style={{ width: `${completionRate}%` }}
           />
@@ -146,8 +194,18 @@ export function StepExport({ state, friaId }: Props) {
         <div className="space-y-2">
           {completionChecks.map((check) => (
             <div key={check.label} className="flex items-center gap-2">
-              <CheckCircle className={cn("w-4 h-4", check.done ? "text-success" : "text-text-dim/30")} />
-              <span className={cn("text-sm", check.done ? "text-text" : "text-text-dim")}>
+              <CheckCircle
+                className={cn(
+                  "w-4 h-4",
+                  check.done ? "text-success" : "text-text-dim/30",
+                )}
+              />
+              <span
+                className={cn(
+                  "text-sm",
+                  check.done ? "text-text" : "text-text-dim",
+                )}
+              >
                 {check.label}
               </span>
             </div>
@@ -175,8 +233,13 @@ export function StepExport({ state, friaId }: Props) {
           <div className="text-xs text-text-dim mt-1">Mitigations</div>
         </div>
         <div className="bg-surface border border-border rounded-lg p-4 text-center">
-          <div className={cn("text-2xl font-bold font-[family-name:var(--font-display)] uppercase", RISK_COLORS[highestRisk])}>
-            {highestRisk}
+          <div
+            className={cn(
+              "text-2xl font-bold font-[family-name:var(--font-display)] uppercase",
+              RISK_COLORS[highestRisk],
+            )}
+          >
+            {overallRisks.length ? highestRisk : "unassessed"}
           </div>
           <div className="text-xs text-text-dim mt-1">Overall Risk</div>
         </div>
@@ -188,15 +251,18 @@ export function StepExport({ state, friaId }: Props) {
           disabled={pdfLoading}
           className="flex items-center justify-center gap-3 px-6 py-4 bg-accent text-white rounded-lg hover:bg-accent/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
-          {pdfLoading
-            ? <Loader2 className="w-5 h-5 animate-spin" />
-            : <FileText className="w-5 h-5" />
-          }
+          {pdfLoading ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <FileText className="w-5 h-5" />
+          )}
           <div className="text-left">
             <div className="text-sm font-semibold">
               {pdfLoading ? "Generating PDF…" : "Export PDF Report"}
             </div>
-            <div className="text-xs text-white/70">Structured FRIA document — Art. 27 compliant</div>
+            <div className="text-xs text-white/70">
+              Article 27 working draft for review
+            </div>
           </div>
         </button>
 
@@ -205,15 +271,18 @@ export function StepExport({ state, friaId }: Props) {
           disabled={jsonLoading}
           className="flex items-center justify-center gap-3 px-6 py-4 bg-surface border border-border text-text rounded-lg hover:border-accent disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
-          {jsonLoading
-            ? <Loader2 className="w-5 h-5 animate-spin text-text-muted" />
-            : <Download className="w-5 h-5 text-text-muted" />
-          }
+          {jsonLoading ? (
+            <Loader2 className="w-5 h-5 animate-spin text-text-muted" />
+          ) : (
+            <Download className="w-5 h-5 text-text-muted" />
+          )}
           <div className="text-left">
             <div className="text-sm font-semibold">
               {jsonLoading ? "Exporting…" : "Export JSON"}
             </div>
-            <div className="text-xs text-text-muted">Machine-readable format for integrations</div>
+            <div className="text-xs text-text-muted">
+              Machine-readable format for integrations
+            </div>
           </div>
         </button>
       </div>
@@ -221,8 +290,13 @@ export function StepExport({ state, friaId }: Props) {
       <div className="border border-border rounded-lg p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-sm font-semibold text-text">Finalise assessment</div>
-            <div className="text-xs text-text-muted">Normalise risks &amp; mitigations into the record and lock the version</div>
+            <div className="text-sm font-semibold text-text">
+              Finalise assessment
+            </div>
+            <div className="text-xs text-text-muted">
+              Normalise risks &amp; mitigations into the record and lock the
+              version
+            </div>
           </div>
           {friaStatus && (
             <span className="text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded bg-accent/10 text-accent">
@@ -237,7 +311,11 @@ export function StepExport({ state, friaId }: Props) {
             disabled={finalizing || !friaId}
             className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-surface border border-border text-text rounded-lg hover:border-accent disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm font-medium"
           >
-            {finalizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+            {finalizing ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <CheckCircle className="w-4 h-4" />
+            )}
             Submit for review
           </button>
           <button
@@ -249,7 +327,11 @@ export function StepExport({ state, friaId }: Props) {
             Publish FRIA
           </button>
         </div>
-        {!friaId && <p className="text-[11px] text-text-dim">Draft must be saved before it can be finalised.</p>}
+        {!friaId && (
+          <p className="text-[11px] text-text-dim">
+            Draft must be saved before it can be finalised.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -27,13 +27,49 @@ export interface InsertResult {
   errors: string[];
 }
 
-export async function insertSignals(signals: SignalPayload[]): Promise<InsertResult> {
+export async function insertSignals(
+  signals: SignalPayload[],
+): Promise<InsertResult> {
   const supabase = await createClient();
   const result: InsertResult = { inserted: 0, skipped: 0, errors: [] };
 
-  for (const signal of signals) {
-    if (!signal.external_id || !signal.country || !signal.group_id || !signal.sector) {
-      result.errors.push(`Invalid signal: missing required fields — ${signal.external_id ?? "no id"}`);
+  for (const input of signals) {
+    // Preserve revisions. A different observation or supporting record creates a new candidate.
+    const basis = JSON.stringify([
+      input.value_observed,
+      input.value_eu_avg,
+      input.source_url,
+      input.title,
+      input.metadata?.quote ?? input.summary,
+    ]);
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(basis),
+    );
+    const revision = Array.from(new Uint8Array(digest), (n) =>
+      n.toString(16).padStart(2, "0"),
+    ).join("");
+    const signal = {
+      ...input,
+      external_id:
+        input.external_id?.slice(0, 120) + ":" + revision.slice(0, 24),
+      metadata: {
+        ...input.metadata,
+        originalId: input.external_id,
+        revision,
+        review: "pending",
+      },
+    };
+
+    if (
+      !input.external_id ||
+      !signal.country ||
+      !signal.group_id ||
+      !signal.sector
+    ) {
+      result.errors.push(
+        `Invalid signal: missing required fields — ${signal.external_id ?? "no id"}`,
+      );
       continue;
     }
 
@@ -73,18 +109,16 @@ export async function insertSignals(signals: SignalPayload[]): Promise<InsertRes
       expires_at: signal.expires_at ?? null,
       metadata: signal.metadata ?? null,
       external_id: signal.external_id,
-      is_active: true,
+      is_active: false,
     });
 
     if (error) {
-      result.errors.push(`Insert failed for ${signal.external_id}: ${error.message}`);
+      result.errors.push(
+        `Insert failed for ${signal.external_id}: ${error.message}`,
+      );
     } else {
       result.inserted++;
     }
-  }
-
-  if (result.inserted > 0) {
-    await supabase.rpc("recompute_convergence");
   }
 
   return result;
@@ -92,6 +126,12 @@ export async function insertSignals(signals: SignalPayload[]): Promise<InsertRes
 
 export function buildExternalId(source: string, ...parts: string[]): string {
   return [source, ...parts]
-    .map((p) => p.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-").slice(0, 60))
+    .map((p) =>
+      p
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 60),
+    )
     .join(":");
 }

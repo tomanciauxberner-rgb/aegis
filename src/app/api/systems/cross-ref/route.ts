@@ -49,22 +49,15 @@ function buildRecommendation(
   systemName: string,
   country: string,
   maxSeverity: string,
-  signals: CrossRefAlert["signals"]
+  signals: CrossRefAlert["signals"],
 ): string {
-  const groups = [...new Set(signals.map((s) => GROUP_LABELS[s.group_id] ?? s.group_id))];
-  const highestDelta = signals
-    .filter((s) => s.value_observed != null && s.value_eu_avg != null)
-    .map((s) => Math.round((s.value_observed! - s.value_eu_avg!) * 10) / 10)
-    .sort((a, b) => b - a)[0];
-  const deltaNote = highestDelta != null && highestDelta > 0 ? ` Peak delta: +${highestDelta}pp above EU average.` : "";
-
-  if (maxSeverity === "critical") {
-    return `URGENT: "${systemName}" operates in ${country} where ${groups.join(", ")} face critical discrimination levels.${deltaNote} EU AI Act Art. 9 requires documented risk mitigation for affected populations. Initiate FRIA immediately.`;
-  }
-  if (maxSeverity === "elevated") {
-    return `WARNING: "${systemName}" operates in ${country} where ${groups.join(", ")} report elevated discrimination.${deltaNote} Consider enhanced monitoring and bias testing per EU AI Act Art. 9(4).`;
-  }
-  return `MONITOR: "${systemName}" operates in ${country} where discrimination signals are present for ${groups.join(", ")}.${deltaNote} Include in periodic compliance review.`;
+  return (
+    "Review the linked sector evidence for " +
+    systemName +
+    " in " +
+    country +
+    ". Check relevance to the specific deployment separately."
+  );
 }
 
 export async function GET(request: NextRequest) {
@@ -75,7 +68,9 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -86,7 +81,9 @@ export async function GET(request: NextRequest) {
   try {
     let systemsQuery = supabase
       .from("ai_systems")
-      .select("id, name, risk_category, deployment_countries, intended_purpose, is_high_risk, org_id")
+      .select(
+        "id, name, risk_category, deployment_countries, intended_purpose, is_high_risk, org_id",
+      )
       .eq("status", "active");
 
     if (systemId) {
@@ -109,22 +106,40 @@ export async function GET(request: NextRequest) {
       for (const country of countries) {
         const { data: signals } = await supabase
           .from("signals")
-          .select("group_id, title, severity, value_observed, value_eu_avg, year_observed, source_label")
+          .select(
+            "group_id, title, severity, value_observed, value_eu_avg, year_observed, source_label",
+          )
           .eq("country", country)
           .in("sector", sectors)
           .eq("is_active", true)
+          .neq("signal_type", "statistical")
+          .contains("metadata", { review: "approved" })
           .order("year_observed", { ascending: false })
           .limit(20);
 
         if (!signals || signals.length === 0) continue;
 
-        const critCount = signals.filter((s) => s.severity === "critical").length;
-        const elevCount = signals.filter((s) => s.severity === "elevated").length;
-        const signalTypes = new Set(signals.map((s) => {
-          if (s.source_label?.includes("Eurostat") || s.source_label?.includes("FRA") || s.source_label?.includes("Being") || s.source_label?.includes("Roma") || s.source_label?.includes("Muslim") || s.source_label?.includes("LGBTIQ")) return "statistical";
-          if (s.source_label?.includes("AI Act")) return "legislative";
-          return "incident";
-        }));
+        const critCount = signals.filter(
+          (s) => s.severity === "critical",
+        ).length;
+        const elevCount = signals.filter(
+          (s) => s.severity === "elevated",
+        ).length;
+        const signalTypes = new Set(
+          signals.map((s) => {
+            if (
+              s.source_label?.includes("Eurostat") ||
+              s.source_label?.includes("FRA") ||
+              s.source_label?.includes("Being") ||
+              s.source_label?.includes("Roma") ||
+              s.source_label?.includes("Muslim") ||
+              s.source_label?.includes("LGBTIQ")
+            )
+              return "statistical";
+            if (s.source_label?.includes("AI Act")) return "legislative";
+            return "incident";
+          }),
+        );
         const typeCount = signalTypes.size;
 
         let maxSeverity = "watch";
@@ -151,13 +166,22 @@ export async function GET(request: NextRequest) {
           })),
           convergenceScore: signalTypes.size,
           maxSeverity,
-          recommendation: buildRecommendation(sys.name, country, maxSeverity, signals),
+          recommendation: buildRecommendation(
+            sys.name,
+            country,
+            maxSeverity,
+            signals,
+          ),
         });
       }
     }
 
     crossRefs.sort((a, b) => {
-      const sev: Record<string, number> = { critical: 0, elevated: 1, watch: 2 };
+      const sev: Record<string, number> = {
+        critical: 0,
+        elevated: 1,
+        watch: 2,
+      };
       return (sev[a.maxSeverity] ?? 3) - (sev[b.maxSeverity] ?? 3);
     });
 
@@ -169,6 +193,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("[cross-ref] Error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

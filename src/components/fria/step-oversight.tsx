@@ -23,17 +23,29 @@ export function StepOversight({ state, onUpdate }: Props) {
         </h2>
         <p className="text-sm text-text-muted">
           Document the human oversight measures in place for this AI system.
-          Art. 27(1)(e) requires a description of who monitors the system and how they can intervene.
+          Art. 27(1)(e) requires a description of who monitors the system and
+          how they can intervene.
         </p>
       </div>
 
+      <label className="block">
+        Art. 27(1)(f) · What happens when risks materialise? Describe the
+        response, internal governance, responsibility and complaint mechanisms.
+        <textarea
+          className="block w-full p-3 bg-surface rounded"
+          rows={5}
+          value={ctx.complaints ?? ""}
+          onChange={(e) => updateContext("complaints", e.target.value)}
+        />
+      </label>
       <div className="bg-accent-soft/30 border border-accent/20 rounded-lg p-5 flex items-start gap-4">
         <Users className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
         <div className="text-sm text-text-muted space-y-2">
           <p>
-            <strong className="text-text">Effective oversight means:</strong> Named individuals with authority
-            to override, suspend, or modify AI decisions. Documented escalation paths.
-            Regular review cycles. Training records for operators.
+            <strong className="text-text">Effective oversight means:</strong>{" "}
+            Named individuals with authority to override, suspend, or modify AI
+            decisions. Documented escalation paths. Regular review cycles.
+            Training records for operators.
           </p>
         </div>
       </div>
@@ -45,7 +57,9 @@ export function StepOversight({ state, onUpdate }: Props) {
         <textarea
           rows={3}
           value={ctx.humanOversightMeasures}
-          onChange={(e) => updateContext("humanOversightMeasures", e.target.value)}
+          onChange={(e) =>
+            updateContext("humanOversightMeasures", e.target.value)
+          }
           className="w-full px-4 py-3 bg-bg border border-border rounded text-sm text-text placeholder:text-text-dim focus:outline-none focus:border-accent transition-colors resize-none"
           placeholder="Name the individual(s) or role(s) responsible for oversight. E.g.: 'Maria Schmidt, DPO — responsible for quarterly bias audits. Jean Dupont, HR Director — reviews all AI-generated shortlists before candidate notification.'"
         />

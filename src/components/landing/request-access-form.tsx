@@ -50,7 +50,7 @@ export function RequestAccessForm() {
 
   if (!open) {
     return (
-      <div className="ra-collapsed">
+      <div className="ra-collapsed" id="request-access">
         <button className="ra-trigger" onClick={() => setOpen(true)}>
           Request contributor access
         </button>
